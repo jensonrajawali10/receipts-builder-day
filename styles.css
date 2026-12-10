@@ -59,7 +59,7 @@ button { font: inherit; color: inherit; }
 
 /* Connected button group: the chosen one goes fully round and black. */
 .group { display: flex; gap: 2px; margin-bottom: 16px; }
-.group button { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 12px; border: 0; border-radius: 8px; cursor: pointer; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; color: var(--label); background: var(--row); transition: border-radius var(--spring), background-color var(--ease), color var(--ease); }
+.group button { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 12px; border: 0; border-radius: 8px; cursor: pointer; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; color: var(--label); background: var(--row); transition: border-radius var(--spring), background-color var(--ease), color var(--ease); }
 .group button:first-child { border-radius: 24px 8px 8px 24px; }
 .group button:last-child { border-radius: 8px 24px 24px 8px; }
 .group button:hover { background: var(--row-deep); }
@@ -69,7 +69,7 @@ button { font: inherit; color: inherit; }
 
 /* The list: separate containers 2px apart, small corners where rows meet, large ones at the ends of a run. */
 .list { list-style: none; padding: 0; display: grid; gap: 2px; }
-.row { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; grid-template-areas: "ph nm nm" "ph wk cg"; column-gap: 16px; row-gap: 6px; padding: 12px 16px 12px 12px; background: var(--row); border-radius: 6px; transition: border-radius var(--spring); }
+.row { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; grid-template-areas: "ph nm nm" "ph wk cg" "ph st ch"; column-gap: 16px; row-gap: 6px; padding: 12px 16px 12px 12px; background: var(--row); border-radius: 6px; transition: border-radius var(--spring); }
 .row.run-start { border-top-left-radius: 24px; border-top-right-radius: 24px; }
 .row.run-end { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
 .ph { grid-area: ph; position: relative; align-self: stretch; min-height: 96px; display: grid; place-items: center; overflow: hidden; border-radius: 16px; background: var(--row-deep); }
@@ -88,8 +88,26 @@ button { font: inherit; color: inherit; }
 /* The CAGR is set narrower and rounder (the typeface's width and roundness axes) so a big number fits. */
 .cg { display: block; margin-bottom: -3px; font-size: 38px; line-height: 1; font-weight: 700; font-stretch: 80%; font-variation-settings: 'ROND' 100; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* The stamp: did they beat the S&P 500 over the same years? Pressed on at a slight angle, like a rubber stamp. */
+.stamp { grid-area: st; align-self: center; justify-self: start; display: grid; margin: 4px 0 2px 2px; padding: 4px 8px 3px; border: 2px solid var(--ink); border-radius: 7px; font-size: 10px; line-height: 12px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; white-space: nowrap; rotate: -4deg; }
+.stamp[data-verdict="beat"] { background: var(--ink); color: #fff; }
+.stamp[data-verdict="lost"] { border-style: dashed; color: var(--ink); }
+
+/* Cheer: one tap, one cheer, counted live for the whole room. */
+.cheer { grid-area: ch; position: relative; z-index: 2; align-self: center; justify-self: end; display: inline-flex; align-items: center; gap: 8px; height: 36px; margin-top: 4px; padding: 0 6px 0 14px; border: 0; border-radius: 18px; background: var(--page); color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; transition: border-radius var(--spring), scale var(--spring); }
+.cheer b { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 12px; line-height: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cheer:hover { border-radius: 12px; }
+.cheer:active { scale: .9; }
+.fx { position: fixed; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
+.bit { position: absolute; width: 10px; height: 10px; }
+.bit0 { border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px #fff; }
+.bit1 { border-radius: 3px; background: #8c8c8c; }
+.bit2 { width: 16px; height: 16px; background: var(--ink); clip-path: var(--scallop); }
+.bit3 { border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2.5px var(--ink); }
+.plus { position: absolute; display: grid; place-items: center; height: 28px; padding: 0 10px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 0 0 2px #fff; }
+
 /* The leader: a black card with the portrait cut to a scalloped edge. */
-.row.first { --hero: clamp(104px, 30vw, 148px); grid-template-columns: var(--hero) minmax(0, 1fr); grid-template-areas: "ph nm" "ph wk" "ph cg"; grid-template-rows: auto 1fr auto; row-gap: 10px; margin-bottom: 6px; padding: 20px 20px 20px 16px; background: var(--lead); color: var(--on-lead); border-radius: 28px; }
+.row.first { --hero: clamp(104px, 30vw, 148px); grid-template-columns: var(--hero) minmax(0, 1fr); grid-template-areas: "ph nm" "ph wk" "ph cg" "st ch"; grid-template-rows: auto 1fr auto auto; row-gap: 10px; margin-bottom: 6px; padding: 20px 20px 20px 16px; background: var(--lead); color: var(--on-lead); border-radius: 28px; }
 .row.first .ph { width: var(--hero); height: var(--hero); min-height: 0; align-self: center; border-radius: 0; background: #fff; clip-path: var(--scallop); }
 .row.first .ph .ini { font-size: 36px; color: var(--ink); }
 .row.first .rk { left: 12px; top: 16px; min-width: 32px; height: 32px; border-radius: 16px; background: #fff; color: var(--ink); font-size: 16px; line-height: 20px; }
@@ -97,13 +115,17 @@ button { font: inherit; color: inherit; }
 .row.first .nm > span, .row.first small { color: var(--on-lead-soft); }
 .row.first .wk:not([data-dir="up"]):not([data-dir="down"]) { background: #fff; }
 .row.first .wkbox { align-self: start; }
+.row.first .stamp { justify-self: center; margin: 0; border-color: #fff; }
+.row.first .stamp[data-verdict="beat"] { background: #fff; color: var(--ink); }
+.row.first .stamp[data-verdict="lost"] { color: #fff; }
+.row.first .cheer { margin: 0; }
 .row.first .cg { margin: 0 0 -4px; font-size: clamp(44px, 13vw, 64px); }
 
 /* The market line: the S&P 500, drawn as an outlined bar across the board. Above it beat the market. */
 .row.market { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nm wk cg"; align-items: center; column-gap: 14px; margin: 24px 0; padding: 10px 22px; background: var(--page); border-radius: 36px; box-shadow: inset 0 0 0 2.5px var(--ink); }
 .row.market::before, .row.market::after { position: absolute; left: 0; right: 0; text-align: center; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--label); }
-.row.market::before { content: '\25B2  beat the market'; bottom: calc(100% + 4px); }
-.row.market::after { content: '\25BC  lost to the market'; top: calc(100% + 4px); }
+.row.market::before { content: '\25B2  ahead of the S\26P 500'; bottom: calc(100% + 4px); }
+.row.market::after { content: '\25BC  behind the S\26P 500'; top: calc(100% + 4px); }
 .row.market:first-child { margin-top: 0; }
 .row.market:first-child::before { content: none; }
 .row.market:last-child::after { content: none; }
@@ -132,6 +154,8 @@ button { font: inherit; color: inherit; }
 @media (max-width: 379px) {
   .cg { font-size: 32px; }
   .row { column-gap: 12px; }
+  .group button { padding: 0 8px; gap: 6px; font-size: 13px; }
+  .cheer { gap: 6px; padding: 0 5px 0 11px; }
   .row.market { padding: 10px 18px; column-gap: 10px; }
   .row.market .cg { font-size: 24px; }
   .row.market .nm b { font-size: 16px; }
@@ -160,5 +184,5 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .mark .spin, .cta svg, .tape-run, .chip.live i, .row.ghost { animation: none; }
-  .group button, .row, .cta { transition: none; }
+  .group button, .row, .cta, .cheer { transition: none; }
 }

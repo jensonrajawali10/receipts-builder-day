@@ -76,15 +76,19 @@ function countTo(node, to, format) {
 const SORTS = {
   cagr: (person) => person.cagr_pct,
   week: (person) => person.week_pct,
+  cheers: (person) => person.cheers,
 };
 function ordered() {
   const key = SORTS[sortBy] || SORTS.cagr;
-  return [...people.values()].sort((a, b) => {
+  // the market line has no place in the room's pick: nobody cheers for an index
+  const pool = [...people.values()].filter((person) => sortBy !== 'cheers' || person.kind !== 'benchmark');
+  const tie = (person) => (person.cagr_pct === null ? -Infinity : person.cagr_pct);
+  return pool.sort((a, b) => {
     const left = key(a), right = key(b);
     if (left === null && right === null) return a.name.localeCompare(b.name);
     if (left === null) return 1;
     if (right === null) return -1;
-    return right - left || a.name.localeCompare(b.name);
+    return right - left || tie(b) - tie(a) || a.name.localeCompare(b.name);
   });
 }
 
@@ -99,7 +103,9 @@ function makeRow(person) {
     li.innerHTML = '<span class="nm"><b data-b="name"></b><span>The market line</span></span>' + numbers;
   } else {
     li.innerHTML = '<span class="rk" data-b="rank"></span><span class="ph"><span class="ini" data-b="initials"></span></span>'
-      + '<span class="nm"><b data-b="name"></b><span data-b="role"></span></span>' + numbers;
+      + '<span class="nm"><b data-b="name"></b><span data-b="role"></span></span>' + numbers
+      + '<span class="stamp" data-stamp hidden><span data-b="stamp1"></span><span data-b="stamp2"></span></span>'
+      + '<button type="button" class="cheer" data-cheer><span>Cheer</span><b data-b="cheers">0</b></button>';
   }
   return li;
 }
@@ -115,6 +121,23 @@ function fillRow(li, person, rank) {
   set('role', person.role || '');
   set('rank', String(rank));
   set('initials', initials(person.name));
+
+  // the stamp: their yearly growth against the S&P 500 over the same years
+  const stamp = $('[data-stamp]', li);
+  const known = person.cagr_pct !== null && person.market_cagr_pct !== null;
+  const beat = known && person.cagr_pct > person.market_cagr_pct;
+  stamp.hidden = !known;
+  stamp.dataset.verdict = beat ? 'beat' : 'lost';
+  set('stamp1', beat ? 'Beat the' : 'Lost to an');
+  set('stamp2', beat ? 'market' : 'index fund');
+
+  const count = $('[data-b="cheers"]', li);
+  const cheers = String(person.cheers);
+  if (count.textContent !== cheers) {
+    count.textContent = cheers;
+    if (!firstPaint && !still()) count.animate([{ scale: '1' }, { scale: '1.5' }, { scale: '1' }], { duration: 380, easing: SPRING });
+  }
+  $('[data-cheer]', li).setAttribute('aria-label', 'Cheer for ' + person.name + ', ' + cheers + ' so far');
   const frame = $('.ph', li);
   const shown = $('img', frame);
   if (person.photo_url && (!shown || shown.dataset.src !== person.photo_url)) {
@@ -149,6 +172,8 @@ function render() {
   });
 
   // re-order only when the order really changed, so a number update never interrupts a row mid-animation
+  const keep = new Set(wanted);
+  for (const li of [...list.children]) if (!keep.has(li)) li.remove();
   const current = [...list.children];
   if (wanted.length !== current.length || wanted.some((li, index) => li !== current[index])) list.append(...wanted);
 
@@ -159,11 +184,14 @@ function render() {
     li.classList.toggle('run-end', plain(li) && !plain(wanted[index + 1]));
   });
 
-  if (!still()) {
+  if (!still() && !document.hidden) {
     wanted.forEach((li, index) => {
       if (firstPaint || !before.has(li.dataset.id)) {
         li.animate([{ opacity: 0, transform: 'translateY(28px) scale(.97)' }, { opacity: 1, transform: 'none' }],
           { duration: 560, delay: firstPaint ? index * 60 : 0, easing: SPRING, fill: 'backwards' });
+        const stamp = $('[data-stamp]', li);
+        if (stamp) stamp.animate([{ opacity: 0, scale: '2.6' }, { opacity: 1, scale: '1' }],
+          { duration: 300, delay: (firstPaint ? index * 60 : 0) + 520, easing: 'cubic-bezier(.3, 1.5, .5, 1)', fill: 'backwards' });
         return;
       }
       const moved = before.get(li.dataset.id) - li.getBoundingClientRect().top;
@@ -217,8 +245,13 @@ function showState(text, retry = false) {
 
 // ---------- data ----------
 function take(rowsFromTable) {
+  const shown = new Map([...people].map(([id, person]) => [id, person.cheers]));
   people.clear();
-  for (const raw of rowsFromTable) people.set(String(raw.id), clean(raw));
+  for (const raw of rowsFromTable) {
+    const row = clean(raw);
+    if ((mine.get(row.id) || 0) > 0 && shown.has(row.id)) row.cheers = Math.max(row.cheers, shown.get(row.id));
+    people.set(row.id, row);
+  }
   render();
   showState(people.size ? '' : 'The board is being filled in. It will appear here by itself.');
 }
@@ -247,13 +280,88 @@ function change(event) {
   if (!event.new || event.new.id === undefined || event.new.id === null) return;
   const next = clean(event.new);
   const previous = people.get(next.id);
+  // my own cheers are already on screen, so the server's echo of them must not count twice or take one back
+  const fresh = previous ? next.cheers - previous.cheers : 0;
+  if (previous && fresh < 0 && (mine.get(next.id) || 0) > 0) next.cheers = previous.cheers;
   people.set(next.id, next);
   render();
   const li = rows.get(next.id);
+  if (fresh > 0) burst(li, fresh);
   const moved = previous && (previous.cagr_pct !== next.cagr_pct || previous.week_pct !== next.week_pct);
   if (li && moved && !still()) {
     li.animate([{ scale: '1' }, { scale: '1.03' }, { scale: '1' }], { duration: 480, easing: SPRING });
   }
+}
+
+// ---------- cheering ----------
+const mine = new Map(); // id -> cheers I sent that the server has not answered yet
+const sky = document.createElement('div');
+sky.className = 'fx';
+sky.setAttribute('aria-hidden', 'true');
+document.body.append(sky);
+
+// a small burst of shapes from a person's Cheer button
+function burst(li, amount = 1) {
+  const button = li && $('[data-cheer]', li);
+  if (!button || still() || document.hidden) return;
+  const box = button.getBoundingClientRect();
+  if (box.bottom < 0 || box.top > innerHeight) return;
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const bits = Math.min(20, 9 + amount * 2);
+  for (let i = 0; i < bits; i += 1) {
+    const bit = document.createElement('i');
+    bit.className = 'bit bit' + (i % 4);
+    bit.style.left = x + 'px';
+    bit.style.top = y + 'px';
+    sky.append(bit);
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
+    const reach = 46 + Math.random() * 74;
+    const dx = Math.cos(angle) * reach;
+    const dy = Math.sin(angle) * reach;
+    const turn = (Math.random() - 0.5) * 540;
+    bit.animate([
+      { transform: 'translate(-50%, -50%) scale(.3)', opacity: 1 },
+      { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) rotate(' + turn + 'deg) scale(1)', opacity: 1, offset: 0.55 },
+      { transform: 'translate(calc(-50% + ' + dx * 1.2 + 'px), calc(-50% + ' + (dy * 1.2 + 36) + 'px)) rotate(' + turn * 1.4 + 'deg) scale(.7)', opacity: 0 },
+    ], { duration: 760 + Math.random() * 320, easing: 'cubic-bezier(.2, .8, .3, 1)' }).onfinish = () => bit.remove();
+  }
+  const plus = document.createElement('b');
+  plus.className = 'plus';
+  plus.textContent = '+' + amount;
+  plus.style.left = x + 'px';
+  plus.style.top = box.top + 'px';
+  sky.append(plus);
+  plus.animate([
+    { transform: 'translate(-50%, -60%) scale(.6)', opacity: 0 },
+    { transform: 'translate(-50%, -150%) scale(1.15)', opacity: 1, offset: 0.35 },
+    { transform: 'translate(-50%, -260%) scale(1)', opacity: 0 },
+  ], { duration: 900, easing: 'cubic-bezier(.2, .8, .3, 1)' }).onfinish = () => plus.remove();
+  button.animate([{ scale: '1' }, { scale: '1.22' }, { scale: '1' }], { duration: 420, easing: SPRING });
+}
+
+async function cheer(id) {
+  const person = people.get(id);
+  if (!person || person.kind === 'benchmark') return;
+  person.cheers += 1; // show it at once; the server's count follows
+  render();
+  burst(rows.get(id), 1);
+  if (DEMO || !db) return;
+  mine.set(id, (mine.get(id) || 0) + 1);
+  let result;
+  try { result = await db.rpc('cheer', { person_id: id }); }
+  catch (error) { result = { error }; }
+  mine.set(id, Math.max(0, (mine.get(id) || 1) - 1));
+  const now = people.get(id);
+  if (!now) return;
+  if (result.error) {
+    console.warn('Receipts could not send a cheer:', result.error.message || result.error);
+    now.cheers = Math.max(0, now.cheers - 1);
+    render();
+    return;
+  }
+  const counted = num(result.data);
+  if (counted !== null && counted + (mine.get(id) || 0) > now.cheers) { now.cheers = counted + (mine.get(id) || 0); render(); }
 }
 
 let channel = null;
@@ -313,13 +421,18 @@ async function start() {
 })();
 
 document.addEventListener('click', (event) => {
+  const clap = event.target.closest('[data-cheer]');
+  if (clap) { cheer(clap.closest('.row').dataset.id); return; }
   const sort = event.target.closest('[data-sort]');
   if (sort && sort.dataset.sort !== sortBy) {
     sortBy = sort.dataset.sort;
     for (const button of document.querySelectorAll('[data-sort]')) button.setAttribute('aria-pressed', String(button === sort));
     render();
   }
-  if (event.target.closest('[data-retry]')) start();
+  if (event.target.closest('[data-retry]')) // for checking the live behaviour from the console: __receipts.change({ eventType: 'UPDATE', new: { ...row } })
+window.__receipts = { change, people };
+
+start();
 });
 
 // when the tab comes back to the front, make sure the numbers are current

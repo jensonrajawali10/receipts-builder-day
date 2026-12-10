@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Receipts: who actually beat the market?</title>
-<meta name="description" content="A live leaderboard of famous investors and CEOs, ranked by the real share-price growth of the company or fund they run, against the S&amp;P 500.">
+<meta name="description" content="A live leaderboard of CEOs, investors and funds that copy US Congress trades, ranked by real share-price growth against the S&amp;P 500.">
 <meta property="og:title" content="Receipts: who actually beat the market?">
-<meta property="og:description" content="A live leaderboard of famous investors and CEOs, ranked by the real share-price growth of the company or fund they run, against the S&amp;P 500.">
+<meta property="og:description" content="A live leaderboard of CEOs, investors and funds that copy US Congress trades, ranked by real share-price growth against the S&amp;P 500.">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 <div class="shell">
@@ -34,11 +34,12 @@
     </span>
     <h1>Receipts</h1>
     <p class="ask">Who actually beat the market?</p>
-    <p class="lede">A live leaderboard of famous investors and CEOs, ranked by what the shares of the company or fund they run really did.</p>
+    <p class="lede">A live leaderboard of CEOs, investors and funds that copy US Congress trades, ranked by what their shares really did.</p>
     <a class="cta" href="#board">See the board
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14m0 0l-6-6m6 6l6-6"/></svg>
     </a>
     <div class="tape" aria-hidden="true"><div class="tape-run" data-tape></div></div>
+    <div class="qr"><img src="qr.svg" width="104" height="104" alt="QR code that opens this board"><p><b>Scan to cheer</b><span>receipts-builder-day.vercel.app</span></p></div>
   </header>
 
   <main class="board" id="board">
@@ -132,6 +133,6 @@
   </div>
 </dialog>
 <script src="config.js"></script>
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=16"></script>
 </body>
 </html>

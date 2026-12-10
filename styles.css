@@ -50,6 +50,9 @@ button { font: inherit; color: inherit; }
 .tape-run span.it { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 14px; font-weight: 500; }
 .tape-run .wk { height: 24px; padding: 0 8px; font-size: 13px; }
 
+/* For the big screen: a QR code so the room can join from their seats. Hidden on phones. */
+.qr { display: none; }
+
 /* Board */
 .board { min-width: 0; scroll-margin-top: 8px; }
 .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; margin: 0 4px 14px; }
@@ -280,6 +283,13 @@ html:has(.sheet[open]) { overflow: hidden; }
   .cta:hover { padding: 0 34px 0 40px; border-radius: 22px; }
   .tape { align-self: stretch; height: 44px; margin-top: 40px; border-radius: 22px; }
   .board { padding-top: 48px; }
+}
+@media (min-width: 1100px) {
+  .qr { display: flex; align-items: center; gap: 16px; margin-top: 20px; padding: 10px 24px 10px 10px; border-radius: 24px; background: var(--row); }
+  .qr img { display: block; width: 104px; height: 104px; border-radius: 14px; }
+  .qr b { display: block; font-size: 22px; line-height: 28px; font-weight: 650; }
+  .qr span { display: block; font-size: 13px; line-height: 18px; color: var(--label); }
+  .tape { margin-top: 28px; }
 }
 @media (min-width: 1240px) {
   .shell { grid-template-columns: minmax(0, 1fr) 560px; column-gap: 80px; padding: 0 40px 72px; }

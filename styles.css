@@ -140,9 +140,10 @@ button { font: inherit; color: inherit; }
 /* Wide screens: the landing sits beside the board and stays put while the board scrolls. */
 @media (min-width: 1000px) {
   .shell { max-width: 1280px; display: grid; grid-template-columns: minmax(0, 1fr) 500px; column-gap: 56px; align-items: start; padding: 0 32px 72px; }
-  .hero { position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 100vh; padding: 40px 0; }
+  .hero { position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 100vh; padding: 40px 0; container-type: inline-size; }
   .mark { width: 56px; height: 56px; }
-  .hero h1 { margin-top: 24px; font-size: clamp(80px, 9vw, 108px); }
+  /* The wordmark is sized from its own column (it is about 3.8 times as wide as its font size), so it can never reach the board. */
+  .hero h1 { margin-top: 24px; max-width: 100%; font-size: clamp(64px, 7vw, 96px); font-size: min(140px, 24cqw); }
   .ask { margin-top: 16px; font-size: 34px; line-height: 38px; }
   .lede { margin-top: 16px; font-size: 18px; line-height: 28px; }
   .cta { height: 68px; margin-top: 28px; padding: 0 30px 0 36px; border-radius: 34px; font-size: 22px; }
@@ -153,7 +154,6 @@ button { font: inherit; color: inherit; }
 @media (min-width: 1240px) {
   .shell { grid-template-columns: minmax(0, 1fr) 560px; column-gap: 80px; padding: 0 40px 72px; }
   .mark { width: 64px; height: 64px; }
-  .hero h1 { font-size: clamp(120px, 10.5vw, 140px); }
   .ask { font-size: 40px; line-height: 44px; }
 }
 

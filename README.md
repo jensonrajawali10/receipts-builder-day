@@ -10,16 +10,20 @@ Built from scratch during the 90 minutes of Supabase Builder Day Singapore, 10 D
 
 - See who is ahead, by the last week or by yearly growth since they took charge.
 - See who is above "the market line" (the S&P 500 row) and who lost to an index fund.
-- Cheer for your pick. Every open screen sees the count move.
-- Tap a person for the receipt: the start price, the latest price and the same years for the market.
+- Switch groups: CEOs, investors, politicians and Singapore names.
+- Cheer for your pick. Every open screen sees the count move, and "Room's pick" ranks by cheers.
+- Tap a face for the receipt: the start price, the latest price, a chart of 100 growing against the market, and for the investors their current and past holdings.
+
+The two "politician" rows are funds that copy the share trades members of the US Congress disclose, one per party. They are not any one politician's returns.
 
 ## How it uses Supabase
 
 - **Database.** One table, `public.people`, holds each person, their numbers and their cheers. The page reads it directly with the publishable key.
 - **Realtime.** The page listens for changes to that table. When a number or a cheer changes, the rows re-sort on every open screen.
 - **A database function.** `cheer(person_id)` is the only thing a visitor can change. Row level security lets everyone read and nobody write.
+- **A second table.** `public.holdings` keeps each investor's top ten positions for the latest and the previous quarter.
 
-The setup is in [`supabase/schema.sql`](supabase/schema.sql).
+The setup is in [`supabase/schema.sql`](supabase/schema.sql) and [`supabase/holdings.sql`](supabase/holdings.sql). [`supabase/admin.sql`](supabase/admin.sql) and [`supabase/admin_run.sql`](supabase/admin_run.sql) add two owner-only functions used to load data during the event; they refuse to run without a secret that is not in this repo.
 
 ## Where the numbers come from
 
@@ -29,7 +33,9 @@ Each person is matched to the listed company or fund they run. [`scripts/seed.mj
 - **All-time CAGR:** yearly growth from the start date to the latest close. The start date is when they became CEO, when the fund launched, or the IPO; each row says which.
 - **The market over the same years:** the same sum for the S&P 500 fund (SPY) between the same two dates.
 
-It writes [`supabase/seed.sql`](supabase/seed.sql), which is run in the Supabase SQL editor. Prices are to 9 December 2026.
+It also stores a monthly "growth of 100" series for the chart. Prices are to 9 December 2026.
+
+Holdings come from SEC Form 13F filings, read by [`scripts/holdings.mjs`](scripts/holdings.mjs): the top ten positions by value for the quarter ending 30 September 2026 and the one before. A 13F lists US-listed long positions at quarter end and is filed up to 45 days later, so it is a snapshot, not a live portfolio.
 
 This is the price growth of a company or fund, not anybody's personal returns, and not financial advice.
 

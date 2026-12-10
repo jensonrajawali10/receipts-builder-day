@@ -156,6 +156,9 @@ button { font: inherit; color: inherit; }
   .row { column-gap: 12px; }
   .group button { padding: 0 8px; gap: 6px; font-size: 13px; }
   .cheer { gap: 6px; padding: 0 5px 0 11px; }
+  /* no room beside the Cheer button here, so the stamp is pressed onto the photo instead */
+  .row:not(.first) .stamp { grid-area: ph; z-index: 1; align-self: end; justify-self: center; margin: 0 0 8px; padding: 3px 6px 2px; letter-spacing: .4px; box-shadow: 0 0 0 2px #fff; }
+  .row:not(.first) .stamp[data-verdict="lost"] { background: #fff; }
   .row.market { padding: 10px 18px; column-gap: 10px; }
   .row.market .cg { font-size: 24px; }
   .row.market .nm b { font-size: 16px; }

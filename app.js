@@ -315,6 +315,7 @@ function burst(li, amount = 1) {
     bit.style.left = x + 'px';
     bit.style.top = y + 'px';
     sky.append(bit);
+    setTimeout(() => bit.remove(), 1600); // in case the animation never gets to finish
     const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
     const reach = 46 + Math.random() * 74;
     const dx = Math.cos(angle) * reach;
@@ -332,6 +333,7 @@ function burst(li, amount = 1) {
   plus.style.left = x + 'px';
   plus.style.top = box.top + 'px';
   sky.append(plus);
+  setTimeout(() => plus.remove(), 1600);
   plus.animate([
     { transform: 'translate(-50%, -60%) scale(.6)', opacity: 0 },
     { transform: 'translate(-50%, -150%) scale(1.15)', opacity: 1, offset: 0.35 },

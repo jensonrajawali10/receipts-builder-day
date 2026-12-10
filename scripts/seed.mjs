@@ -31,11 +31,13 @@ const BENCHMARK = { id: 'sp500', name: 'S&P 500', role: 'The market', symbol: 'S
 // `symbols` are tried in order; the first with usable history wins.
 // `start` is the day the window opens; the first close on or after it is used.
 // `start: null` means "from the first day of price data".
+// Roles and labels were checked against each person's Wikipedia intro on
+// 2026-12-10. Where someone no longer holds the top job, the label says so.
 const PEOPLE = [
   {
     id: 'buffett', name: 'Warren Buffett', role: 'Berkshire Hathaway',
     symbols: [{ symbol: 'BRK-A' }], start: '1993-01-29',
-    since_label: 'since Jan 1993, where shared price data starts (he has run it since 1965)',
+    since_label: 'since Jan 1993, where shared price data starts. He ran it from 1965 until the end of 2025.',
     photo_url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_%28cropped%29.jpg/330px-Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_%28cropped%29.jpg',
     credit: 'USA International Trade Administration, public domain',
   },
@@ -89,7 +91,7 @@ const PEOPLE = [
   {
     id: 'cook', name: 'Tim Cook', role: 'Apple',
     symbols: [{ symbol: 'AAPL' }], start: '2011-08-24',
-    since_label: 'since he became CEO, Aug 2011',
+    since_label: 'since he became CEO, Aug 2011. He handed the job to John Ternus on 1 Sep 2026 and is now executive chairman.',
     photo_url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Tim_Cook_in_New_York_City_-_2026_%28cropped%29.jpg/330px-Tim_Cook_in_New_York_City_-_2026_%28cropped%29.jpg',
     credit: 'Dati Bendo / European Union, CC BY 4.0',
   },
@@ -111,7 +113,7 @@ const PEOPLE = [
   {
     id: 'icahn', name: 'Carl Icahn', role: 'Icahn Enterprises',
     symbols: [{ symbol: 'IEP' }], start: '1993-01-29', optional: true, expect: /Icahn/i,
-    since_label: 'since Jan 1993, where shared price data starts',
+    since_label: 'since Jan 1993, where shared price data starts. He is its founder and controlling shareholder.',
     photo_url: null, credit: null, photo_lookup: 'Carl_Icahn',
   },
   {
@@ -123,7 +125,7 @@ const PEOPLE = [
   {
     id: 'saylor', name: 'Michael Saylor', role: 'Strategy',
     symbols: [{ symbol: 'MSTR' }], start: '1998-06-11', optional: true, expect: /Strategy/i,
-    since_label: 'since the IPO, Jun 1998',
+    since_label: 'since the IPO, Jun 1998. He is co-founder and executive chairman, not CEO.',
     photo_url: null, credit: null, photo_lookup: 'Michael_J._Saylor',
   },
   // Politicians. These are NOT any one politician's returns: each is a listed

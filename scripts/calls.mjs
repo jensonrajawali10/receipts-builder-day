@@ -9,7 +9,8 @@
 //
 // Left out on purpose, because the check could not be finished in time:
 //   Irving Fisher, "permanently high plateau" (1929): wording confirmed, exact date not confirmed.
-//   Warren Buffett's ten-year bet against hedge funds: terms confirmed at longbets.org/362, result figures not confirmed.
+// Buffett's ten-year bet: the yearly return figures differ between sources (7.1% in the Long Now announcement,
+// 8.5% in later reports), so the card quotes only the ruling and the winnings, which do not.
 
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -117,6 +118,20 @@ async function build() {
       source_url: 'https://www.sec.gov/newsroom/press-releases/2018-226',
       video_url: null,
       checked: 'X (Twitter) oEmbed for status 1026872652290379776 (exact wording, 7 Aug 2018); SEC press release 2018-226 (charge, settlement terms)',
+    },
+    {
+      id: 'buffett-index-bet-2008',
+      person: 'Warren Buffett',
+      said_on: '2008-01-01',
+      quote: 'Over a ten-year period commencing on January 1, 2008 … the S&P 500 will outperform a portfolio of funds of hedge funds, when performance is measured on a basis net of fees, costs and expenses.',
+      context: 'His ten-year public wager against the hedge fund firm Protégé Partners, recorded at Long Bets.',
+      verdict: 'aged_well',
+      what_happened:
+        'The Long Now Foundation, which runs Long Bets, ruled in February 2018 that he had won "by a significant margin". The winnings, $2.2 million, went to the charity he chose, Girls Inc. of Omaha.',
+      source_name: 'The Long Now Foundation (Long Bets, bet 362)',
+      source_url: 'https://longnow.org/ideas/warren-buffett-wins-million-dollar-long-bet/',
+      video_url: null,
+      checked: 'longbets.org/362 (exact wording of the prediction); Long Now announcement of 9 Feb 2018 (ruling, $2.2 million, Girls Inc. of Omaha)',
     },
     {
       id: 'ballmer-iphone-2007',

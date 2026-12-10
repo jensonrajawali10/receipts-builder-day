@@ -23,6 +23,11 @@ on conflict (id) do update set hash = excluded.hash;
 -- 2. The one admin function. The secret is the gate: without it nothing is
 --    written. Upserts every element of `rows` into public.people (never
 --    touching cheers), optionally zeroes all cheers, returns rows written.
+--    Needs the category, region and history columns from admin_run.sql.
+alter table public.people add column if not exists category text;
+alter table public.people add column if not exists region   text;
+alter table public.people add column if not exists history  jsonb;
+
 create or replace function public.admin_apply(
   secret       text,
   rows         jsonb,
@@ -48,16 +53,19 @@ begin
   insert into public.people as p (
     id, kind, name, role, symbol, photo_url, credit, since_label,
     start_date, start_price, last_price, currency,
-    week_pct, cagr_pct, market_cagr_pct, price_date, updated_at
+    week_pct, cagr_pct, market_cagr_pct, price_date,
+    category, region, history, updated_at
   )
   select
     r.id, coalesce(r.kind, 'person'), r.name, r.role, r.symbol, r.photo_url, r.credit, r.since_label,
     r.start_date, r.start_price, r.last_price, r.currency,
-    r.week_pct, r.cagr_pct, r.market_cagr_pct, r.price_date, now()
+    r.week_pct, r.cagr_pct, r.market_cagr_pct, r.price_date,
+    r.category, r.region, r.history, now()
   from jsonb_to_recordset(coalesce(admin_apply.rows, '[]'::jsonb)) as r (
     id text, kind text, name text, role text, symbol text, photo_url text, credit text, since_label text,
     start_date date, start_price numeric, last_price numeric, currency text,
-    week_pct numeric, cagr_pct numeric, market_cagr_pct numeric, price_date date
+    week_pct numeric, cagr_pct numeric, market_cagr_pct numeric, price_date date,
+    category text, region text, history jsonb
   )
   where r.id is not null
   on conflict (id) do update set
@@ -76,6 +84,9 @@ begin
     cagr_pct        = excluded.cagr_pct,
     market_cagr_pct = excluded.market_cagr_pct,
     price_date      = excluded.price_date,
+    category        = excluded.category,
+    region          = excluded.region,
+    history         = excluded.history,
     updated_at      = now();
 
   get diagnostics written = row_count;

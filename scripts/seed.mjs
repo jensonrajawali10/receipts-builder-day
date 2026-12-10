@@ -13,6 +13,7 @@
 import { writeFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { rpc } from './admin.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'supabase', 'seed.sql');
@@ -20,7 +21,6 @@ const PUSH = process.argv.includes('--push');
 const RESET_CHEERS = process.argv.includes('--reset-cheers');
 const PHOTOS = process.argv.includes('--photos'); // look up missing photos on Wikipedia
 const PHOTO_CACHE = join(ROOT, 'scripts', 'photos.json');
-const DEFAULT_URL = 'https://clbbocwnjdkobipwdidu.supabase.co';
 
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
@@ -107,6 +107,40 @@ const PEOPLE = [
     photo_url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/SXSW-2024-alih-OB7A0861-Lisa_Su_%28cropped_2%29.jpg/330px-SXSW-2024-alih-OB7A0861-Lisa_Su_%28cropped_2%29.jpg',
     credit: 'Fuzheado, CC BY 4.0',
   },
+  // More investors (round 3).
+  {
+    id: 'icahn', name: 'Carl Icahn', role: 'Icahn Enterprises',
+    symbols: [{ symbol: 'IEP' }], start: '1993-01-29', optional: true, expect: /Icahn/i,
+    since_label: 'since Jan 1993, where shared price data starts',
+    photo_url: null, credit: null, photo_lookup: 'Carl_Icahn',
+  },
+  {
+    id: 'schwarzman', name: 'Stephen Schwarzman', role: 'Blackstone',
+    symbols: [{ symbol: 'BX' }], start: '2007-06-22', optional: true, expect: /Blackstone/i,
+    since_label: 'since the IPO, Jun 2007',
+    photo_url: null, credit: null, photo_lookup: 'Stephen_A._Schwarzman',
+  },
+  {
+    id: 'saylor', name: 'Michael Saylor', role: 'Strategy',
+    symbols: [{ symbol: 'MSTR' }], start: '1998-06-11', optional: true, expect: /Strategy/i,
+    since_label: 'since the IPO, Jun 1998',
+    photo_url: null, credit: null, photo_lookup: 'Michael_J._Saylor',
+  },
+  // Politicians. These are NOT any one politician's returns: each is a listed
+  // fund that copies the share trades members of the US Congress disclose,
+  // one fund per party. No face, no person's name.
+  {
+    id: 'democrats', name: 'Democrats in Congress', role: 'NANC, a fund that copies their disclosed trades',
+    symbols: [{ symbol: 'NANC' }], start: '2023-02-07', optional: true, expect: /Congressional Democrats/i,
+    since_label: 'since the fund launched, Feb 2023',
+    photo_url: null, credit: null,
+  },
+  {
+    id: 'republicans', name: 'Republicans in Congress', role: 'GOP, a fund that copies their disclosed trades',
+    symbols: [{ symbol: 'GOP' }], start: '2023-02-07', optional: true, expect: /Congressional Republicans/i,
+    since_label: 'since the fund launched, Feb 2023',
+    photo_url: null, credit: null,
+  },
   // Added in round 2. Photos for these are looked up once on Wikipedia and
   // then kept in scripts/photos.json, so later runs make no lookups.
   {
@@ -167,6 +201,15 @@ const PEOPLE = [
   // window running to today would credit him with months under his successor.
 ];
 
+// Groups for the board's tabs. Anyone not listed here is a 'ceo'.
+const CATEGORY = {
+  buffett: 'investor', wood: 'investor', ackman: 'investor',
+  icahn: 'investor', schwarzman: 'investor', saylor: 'investor',
+  democrats: 'politician', republicans: 'politician',
+};
+// 'sg' marks Singapore and South-East Asia names.
+const REGION = { tan: 'sg', li: 'sg', lipbutan: 'sg' };
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJson(url, userAgent) {
@@ -201,7 +244,7 @@ async function fetchHistory(symbol) {
     byDate.set(new Date((t + offset) * 1000).toISOString().slice(0, 10), price);
   });
   const bars = [...byDate].map(([date, price]) => ({ date, price })).sort((a, b) => (a.date < b.date ? -1 : 1));
-  return { symbol, currency: r.meta.currency, bars };
+  return { symbol, currency: r.meta.currency, longName: r.meta.longName ?? r.meta.shortName ?? '', bars };
 }
 
 function usable(history) {
@@ -224,6 +267,28 @@ function cagr(startPrice, endPrice, startDate, endDate) {
 const firstOnOrAfter = (bars, date) => bars.find((b) => b.date >= date);
 const lastOnOrBefore = (bars, date) => bars.findLast((b) => b.date <= date);
 
+// "How have they been doing": growth of 100 from the start date, month by
+// month, next to the S&P 500 over the same months.
+// Returns [["YYYY-MM", person, market], ...], at most 60 points, always with
+// the first and the last month.
+function growthSeries(bars, start, marketBars, marketStart) {
+  const monthEnds = new Map(); // month -> its last bar
+  for (const b of bars) if (b.date >= start.date) monthEnds.set(b.date.slice(0, 7), b);
+  let points = [...monthEnds.values()];
+  if (points.length > 1) points[0] = start; // the series opens at exactly 100
+  if (points.length > 60) {
+    const n = points.length;
+    const keep = new Set(Array.from({ length: 60 }, (_, i) => Math.round((i * (n - 1)) / 59)));
+    points = points.filter((_, i) => keep.has(i));
+  }
+  const one = (x) => Math.round(x * 10) / 10;
+  return points.map((b) => [
+    b.date.slice(0, 7),
+    one((b.price / start.price) * 100),
+    one((lastOnOrBefore(marketBars, b.date).price / marketStart.price) * 100),
+  ]);
+}
+
 function figures(history, startDate, market) {
   const { bars } = history;
   const start = startDate ? firstOnOrAfter(bars, startDate) : bars[0];
@@ -240,11 +305,13 @@ function figures(history, startDate, market) {
     week_pct: pct(last.price / weekAgo.price - 1),
     cagr_pct: pct(cagr(start.price, last.price, start.date, last.date)),
     market_cagr_pct: pct(cagr(mStart.price, mEnd.price, start.date, last.date)),
+    history: growthSeries(bars, start, market.bars, mStart),
   };
 }
 
 // One Wikipedia lookup for the lead photo, one Commons lookup for author and
 // licence. Polite: generic User-Agent, 2 seconds between calls, one retry.
+let photoBlocked = false;
 async function lookupPhoto(title) {
   const polite = async (url) => {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -262,7 +329,7 @@ async function lookupPhoto(title) {
         `&piprop=thumbnail%7Cname&pithumbsize=330&pilicense=free&redirects=1&titles=${encodeURIComponent(title)}`,
     );
     const p = page?.query?.pages?.[0];
-    if (!p?.thumbnail?.source || !p?.pageimage) return null;
+    if (!p?.thumbnail?.source || !p?.pageimage) return { none: true };
     const info = await polite(
       'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo' +
         `&iiprop=extmetadata&titles=${encodeURIComponent('File:' + p.pageimage)}`,
@@ -272,20 +339,26 @@ async function lookupPhoto(title) {
     let artist = strip(meta?.Artist?.value);
     if (artist.length > 70) artist = artist.slice(0, 70).trim() + '…';
     const licence = strip(meta?.LicenseShortName?.value);
-    if (!artist || !licence) return null; // no credit, no photo
+    if (!artist || !licence) return { none: true }; // no credit, no photo
     return { photo_url: p.thumbnail.source.split('?')[0], credit: `${artist}, ${licence}`, file: p.pageimage, page: `${p.title}: ${p.description ?? ''}` };
   } catch (err) {
-    console.warn(`Photo lookup for ${title} failed: ${err.message}`);
+    console.warn(`Photo lookup for ${title} failed: ${err.message.slice(0, 60)}`);
+    if (/HTTP (429|403)/.test(err.message)) photoBlocked = true; // rate limited: stop asking
     return null;
   }
 }
 
-const sql = (v) => (v == null ? 'null' : typeof v === 'number' ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
+const sql = (v) =>
+  v == null ? 'null'
+  : typeof v === 'number' ? String(v)
+  : typeof v === 'object' ? `'${JSON.stringify(v).replace(/'/g, "''")}'::jsonb`
+  : `'${String(v).replace(/'/g, "''")}'`;
 
 const COLUMNS = [
   'id', 'kind', 'name', 'role', 'symbol', 'photo_url', 'credit', 'since_label',
   'start_date', 'start_price', 'last_price', 'currency',
   'week_pct', 'cagr_pct', 'market_cagr_pct', 'price_date',
+  'category', 'region', 'history',
 ];
 
 function check(row) {
@@ -294,6 +367,9 @@ function check(row) {
     if (typeof row[k] !== 'number' || !Number.isFinite(row[k])) problems.push(`${k} is missing`);
   }
   if (!row.start_date || !row.price_date) problems.push('a date is missing');
+  const h = row.history ?? [];
+  if (h.length < 2 || h.length > 60 || h[0][1] !== 100 || h[0][2] !== 100) problems.push('history series looks wrong');
+  if (h.some((p) => !Number.isFinite(p[1]) || !Number.isFinite(p[2]))) problems.push('history has a missing value');
   if (row.cagr_pct > 200 || row.cagr_pct < -60) problems.push(`CAGR ${row.cagr_pct}% looks impossible`);
   if (row.market_cagr_pct > 40 || row.market_cagr_pct < -20) problems.push(`market CAGR ${row.market_cagr_pct}% looks impossible`);
   if (Math.abs(row.week_pct) > 50) problems.push(`week move ${row.week_pct}% looks impossible`);
@@ -305,33 +381,11 @@ function check(row) {
 // (see supabase/admin.sql). The publishable key comes from config.js, the
 // admin secret from the git-ignored .env file. The secret is never printed.
 async function push(rows) {
-  const config = readFileSync(join(ROOT, 'config.js'), 'utf8');
-  const url = config.match(/url:\s*['"]([^'"]+)['"]/)?.[1] ?? DEFAULT_URL;
-  const key = config.match(/key:\s*['"]([^'"]+)['"]/)?.[1];
-  if (!key) throw new Error('No publishable key found in config.js');
-
-  let env = '';
-  try {
-    env = readFileSync(join(ROOT, '.env'), 'utf8');
-  } catch {
-    throw new Error('No .env file: it must hold RECEIPTS_ADMIN_SECRET');
-  }
-  const secret = env.match(/^RECEIPTS_ADMIN_SECRET=(.+?)\s*$/m)?.[1];
-  if (!secret) throw new Error('RECEIPTS_ADMIN_SECRET is missing from .env');
-
-  const res = await fetch(`${url}/rest/v1/rpc/admin_apply`, {
-    method: 'POST',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      secret,
-      rows: rows.map((r) => Object.fromEntries(COLUMNS.map((c) => [c, r[c] ?? null]))),
-      reset_cheers: RESET_CHEERS,
-    }),
-    signal: AbortSignal.timeout(20000),
+  const written = await rpc('admin_apply', {
+    rows: rows.map((r) => Object.fromEntries(COLUMNS.map((c) => [c, r[c] ?? null]))),
+    reset_cheers: RESET_CHEERS,
   });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`Push failed: HTTP ${res.status} ${text.slice(0, 300)}`);
-  console.log(`Pushed to the live database: ${text.trim()} rows written${RESET_CHEERS ? ', cheers reset to 0' : ''}.`);
+  console.log(`Pushed to the live database: ${written} rows written${RESET_CHEERS ? ', cheers reset to 0' : ''}.`);
 }
 
 async function main() {
@@ -358,25 +412,31 @@ async function main() {
       } catch (err) {
         notes.push(`${person.name}: ${option.symbol} failed (${err.message})`);
       }
-      if (usable(history)) {
+      const nameOk = !person.expect || person.expect.test(history?.longName ?? '');
+      if (usable(history) && nameOk) {
         chosen = { option, history };
         break;
       }
+      if (history && !nameOk) notes.push(`${person.name}: ${option.symbol} is "${history.longName}", not what was expected`);
       notes.push(`${person.name}: ${option.symbol} has no usable history, trying the next symbol`);
+    }
+    if (!chosen && person.optional) {
+      notes.push(`${person.name}: LEFT OUT, no symbol checked out`);
+      continue;
     }
     if (!chosen) throw new Error(`No usable price history for ${person.name}`);
 
     let { photo_url, credit } = person;
     if (!photo_url && person.photo_lookup) {
-      if (!photoCache[person.id] && PHOTOS) {
+      if (!photoCache[person.id] && PHOTOS && !photoBlocked) {
         const found = await lookupPhoto(person.photo_lookup);
         if (found) {
           photoCache[person.id] = found;
           writeFileSync(PHOTO_CACHE, JSON.stringify(photoCache, null, 2) + '\n');
         }
       }
-      if (photoCache[person.id]) ({ photo_url, credit } = photoCache[person.id]);
-      else notes.push(`${person.name}: no photo found, left empty`);
+      if (photoCache[person.id]?.photo_url) ({ photo_url, credit } = photoCache[person.id]);
+      else notes.push(`${person.name}: no photo (${photoCache[person.id]?.none ? 'Wikipedia has no free one' : 'not looked up, or rate limited'})`);
     }
 
     const start = 'start' in chosen.option ? chosen.option.start : person.start;
@@ -394,6 +454,8 @@ async function main() {
       name: person.name,
       role: person.role,
       symbol: chosen.option.symbol,
+      category: CATEGORY[person.id] ?? 'ceo',
+      region: REGION[person.id] ?? null,
       photo_url,
       credit,
       since_label,
@@ -408,6 +470,8 @@ async function main() {
     name: BENCHMARK.name,
     role: BENCHMARK.role,
     symbol: BENCHMARK.symbol,
+    category: null,
+    region: null,
     photo_url: null,
     credit: null,
     since_label: 'since the S&P 500 fund (SPY) started trading, Jan 1993',
@@ -417,9 +481,9 @@ async function main() {
 
   console.table(
     rows.map((r) => ({
-      id: r.id, symbol: r.symbol, cur: r.currency, data_from: firstBars[r.id] ?? r.start_date, start: r.start_date, start_price: r.start_price,
+      id: r.id, group: r.category, sg: r.region ?? '', symbol: r.symbol, start: r.start_date, start_price: r.start_price,
       last: r.last_price, as_of: r.price_date, 'week %': r.week_pct, 'CAGR %': r.cagr_pct,
-      'S&P %': r.market_cagr_pct, photo: r.photo_url ? 'yes' : 'NO',
+      'S&P %': r.market_cagr_pct, hist: `${r.history.length} pts, ends ${r.history.at(-1)[1]} v ${r.history.at(-1)[2]}`, photo: r.photo_url ? 'yes' : 'NO',
     })),
   );
   notes.forEach((n) => console.log('note:', n));

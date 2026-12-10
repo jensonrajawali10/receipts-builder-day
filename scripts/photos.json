@@ -28,5 +28,32 @@
     "credit": "Kena Betancur/European Commission, CC BY 4.0",
     "file": "Larry_Fink_with_Valdis_Dombrovskis_(cropped).jpg",
     "page": "Larry Fink: American businessman (born 1952)"
+  },
+  "icahn": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Carl_Icahn%2C_1980s.jpg/330px-Carl_Icahn%2C_1980s.jpg",
+    "credit": "AviateHistory, CC0",
+    "file": "Carl_Icahn,_1980s.jpg",
+    "page": "Carl Icahn: American businessman and financier (born 1936)"
+  },
+  "schwarzman": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/DBT_Magdalen_College%2C_Oxford_%26_Stephen_Schwarzman_19_March_2024-5_-_53600715712_%28cropped%29.jpg/330px-DBT_Magdalen_College%2C_Oxford_%26_Stephen_Schwarzman_19_March_2024-5_-_53600715712_%28cropped%29.jpg",
+    "credit": "UKinUSA, CC BY-SA 2.0",
+    "file": "DBT_Magdalen_College,_Oxford_&_Stephen_Schwarzman_19_March_2024-5_-_53600715712_(cropped).jpg",
+    "page": "Stephen A. Schwarzman: American businessman (born 1947)"
+  },
+  "saylor": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Michael_Saylor_2022.png/330px-Michael_Saylor_2022.png",
+    "credit": "ReasonTV, CC BY 3.0",
+    "file": "Michael_Saylor_2022.png",
+    "page": "Michael J. Saylor: American entrepreneur and business executive (born 1965)"
+  },
+  "li": {
+    "none": true
+  },
+  "chesky": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Brian_Chesky_2025.jpg/330px-Brian_Chesky_2025.jpg",
+    "credit": "Celeste Sloman, CC BY-SA 4.0",
+    "file": "Brian_Chesky_2025.jpg",
+    "page": "Brian Chesky: American businessman (born 1981)"
   }
 }

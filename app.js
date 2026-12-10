@@ -429,11 +429,11 @@ document.addEventListener('click', (event) => {
     for (const button of document.querySelectorAll('[data-sort]')) button.setAttribute('aria-pressed', String(button === sort));
     render();
   }
-  if (event.target.closest('[data-retry]')) // for checking the live behaviour from the console: __receipts.change({ eventType: 'UPDATE', new: { ...row } })
-window.__receipts = { change, people };
-
-start();
+  if (event.target.closest('[data-retry]')) start();
 });
+
+// for checking the live behaviour from the console: __receipts.change({ eventType: 'UPDATE', new: { ...row } })
+window.__receipts = { change, people };
 
 // when the tab comes back to the front, make sure the numbers are current
 document.addEventListener('visibilitychange', () => {

@@ -1,16 +1,22 @@
 // Receipts: fetch prices and write supabase/seed.sql
 //
-//   node scripts/seed.mjs
+//   node scripts/seed.mjs                         write supabase/seed.sql only
+//   node scripts/seed.mjs --push                  also send the rows to the live database
+//   node scripts/seed.mjs --push --reset-cheers   ...and set every cheer count back to 0
 //
 // Node 24, no dependencies. Prices come from Yahoo's public chart endpoint
 // (daily adjusted closes). The script prints a table so the numbers can be
 // eyeballed, and refuses to write the file if a figure looks impossible.
 
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'seed.sql');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, 'supabase', 'seed.sql');
+const PUSH = process.argv.includes('--push');
+const RESET_CHEERS = process.argv.includes('--reset-cheers');
+const DEFAULT_URL = 'https://clbbocwnjdkobipwdidu.supabase.co';
 
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
@@ -232,6 +238,39 @@ function check(row) {
   return problems;
 }
 
+// Send the rows to the live database through public.admin_apply()
+// (see supabase/admin.sql). The publishable key comes from config.js, the
+// admin secret from the git-ignored .env file. The secret is never printed.
+async function push(rows) {
+  const config = readFileSync(join(ROOT, 'config.js'), 'utf8');
+  const url = config.match(/url:\s*['"]([^'"]+)['"]/)?.[1] ?? DEFAULT_URL;
+  const key = config.match(/key:\s*['"]([^'"]+)['"]/)?.[1];
+  if (!key) throw new Error('No publishable key found in config.js');
+
+  let env = '';
+  try {
+    env = readFileSync(join(ROOT, '.env'), 'utf8');
+  } catch {
+    throw new Error('No .env file: it must hold RECEIPTS_ADMIN_SECRET');
+  }
+  const secret = env.match(/^RECEIPTS_ADMIN_SECRET=(.+?)\s*$/m)?.[1];
+  if (!secret) throw new Error('RECEIPTS_ADMIN_SECRET is missing from .env');
+
+  const res = await fetch(`${url}/rest/v1/rpc/admin_apply`, {
+    method: 'POST',
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      secret,
+      rows: rows.map((r) => Object.fromEntries(COLUMNS.map((c) => [c, r[c] ?? null]))),
+      reset_cheers: RESET_CHEERS,
+    }),
+    signal: AbortSignal.timeout(20000),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`Push failed: HTTP ${res.status} ${text.slice(0, 300)}`);
+  console.log(`Pushed to the live database: ${text.trim()} rows written${RESET_CHEERS ? ', cheers reset to 0' : ''}.`);
+}
+
 async function main() {
   const market = await fetchHistory(BENCHMARK.symbol);
   if (!usable(market)) throw new Error('No usable S&P 500 (SPY) history');
@@ -318,6 +357,9 @@ async function main() {
     `on conflict (id) do update set\n${updates},\n  updated_at = now();\n`;
   writeFileSync(OUT, out);
   console.log(`\nWrote ${rows.length} rows to supabase/seed.sql (prices as of ${asOf}).`);
+
+  if (PUSH) await push(rows);
+  else if (RESET_CHEERS) console.log('--reset-cheers does nothing without --push.');
 }
 
 main().catch((err) => {

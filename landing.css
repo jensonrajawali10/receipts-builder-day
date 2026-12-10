@@ -49,6 +49,9 @@ button { font: inherit; color: inherit; }
 .chip.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); animation: pulse 1.6s ease-in-out infinite; }
 .chip.live[data-live="off"] i { animation: none; opacity: .35; }
 .asof { font-size: 14px; line-height: 20px; color: var(--label); }
+/* the room's cheers, counted live on the first screen; it jumps to the cheering */
+.chip.cheers { margin-left: auto; background: var(--ink); color: #fff; text-decoration: none; font-variant-numeric: tabular-nums; transition: border-radius var(--spring); }
+.chip.cheers:hover { border-radius: 10px; }
 .over { display: block; margin: 0 4px 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .5px; color: var(--label); }
 
 .list { list-style: none; padding: 0; display: grid; gap: 2px; }
@@ -104,7 +107,7 @@ button { font: inherit; color: inherit; }
 /* ---------- Sections below the opening ---------- */
 .sec { min-width: 0; padding-top: 56px; }
 .sec > .over { margin: 0 4px 6px; font-size: 13px; line-height: 18px; }
-.sec > h2 { margin: 0 4px 18px; font-size: clamp(30px, 4.6vw, 52px); line-height: 1.06; font-weight: 600; letter-spacing: -.02em; font-variation-settings: 'ROND' 100; text-wrap: balance; }
+.sec > h2 { scroll-margin-top: 56px; margin: 0 4px 18px; font-size: clamp(30px, 4.6vw, 52px); line-height: 1.06; font-weight: 600; letter-spacing: -.02em; font-variation-settings: 'ROND' 100; text-wrap: balance; }
 .what { font-size: 16px; line-height: 22px; font-weight: 500; }
 
 /* small round portraits */
@@ -183,6 +186,9 @@ button { font: inherit; color: inherit; }
 @keyframes ghost { from { opacity: 1; } to { opacity: .45; } }
 
 /* Narrowest phones: the big number drops a size so it never touches the week chip. */
+@media (max-width: 479px) {
+  .chip.cheers { display: none; }
+}
 @media (max-width: 379px) {
   .cg { font-size: 32px; }
   .row { column-gap: 12px; }
@@ -239,5 +245,5 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .mark .spin, .cta svg, .chip.live i, .row.ghost { animation: none; }
-  .row, .cta, .more, .names button, .track .fill, .track .mk { transition: none; }
+  .row, .cta, .more, .names button, .track .fill, .track .mk, .chip.cheers { transition: none; }
 }

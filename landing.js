@@ -270,6 +270,14 @@ function paintCheers(order) {
   if (wanted.length !== current.length || wanted.some((button, index) => button !== current[index])) box.append(...wanted);
 
   countTo($('[data-cheers]'), total, whole, 420);
+  const chip = $('[data-cheers-chip]');
+  const chipText = total + (total === 1 ? ' cheer' : ' cheers');
+  if (chip && chip.textContent !== chipText) {
+    const had = chip.textContent !== '';
+    chip.textContent = chipText;
+    chip.hidden = false;
+    if (had && !still()) chip.animate([{ transform: 'scale(1.2)' }, { transform: 'none' }], { duration: 420, easing: SPRING });
+  }
   setText($('[data-cheers-word]'), total === 1 ? 'cheer so far' : 'cheers so far');
 
   const pick = $('[data-pick]');

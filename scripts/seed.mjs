@@ -310,18 +310,13 @@ function figures(history, startDate, market) {
 }
 
 // One Wikipedia lookup for the lead photo, one Commons lookup for author and
-// licence. Polite: generic User-Agent, 2 seconds between calls, one retry.
+// licence. Polite: generic User-Agent, 5 seconds between calls, one attempt
+// each, and no more lookups in that run once Wikipedia refuses one.
 let photoBlocked = false;
 async function lookupPhoto(title) {
   const polite = async (url) => {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      await sleep(2000);
-      try {
-        return await getJson(url, GENERIC_UA);
-      } catch (err) {
-        if (attempt === 1) throw err;
-      }
-    }
+    await sleep(5000); // slow on purpose: one attempt, no retry
+    return getJson(url, GENERIC_UA);
   };
   try {
     const page = await polite(

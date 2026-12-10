@@ -55,6 +55,7 @@ button { font: inherit; color: inherit; }
 .chip.live[data-live="off"] i { animation: none; opacity: .35; }
 .chip.demo { background: var(--ink); color: #fff; }
 .asof { font-size: 14px; line-height: 20px; color: var(--label); }
+.overline { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .over { display: block; margin: 0 4px 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .5px; color: var(--label); }
 
 /* Connected button group: the chosen one goes fully round and black. */
@@ -136,6 +137,49 @@ button { font: inherit; color: inherit; }
 .row.market .wkbox, .row.market .cgbox { align-self: center; }
 .row.market .cg { margin: 0; font-size: 28px; }
 
+/* A tap anywhere on a person opens their receipt; the Cheer button sits above this layer. */
+.who { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.who::after { content: ''; position: absolute; inset: 0; border-radius: 24px; }
+.who:focus-visible { outline: none; }
+.who:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* The receipt: a bottom sheet with the working behind one person's number. */
+.sheet { position: fixed; inset: auto 0 0 0; width: 100%; max-width: 560px; max-height: min(92vh, 780px); max-height: min(92dvh, 780px); margin: 0 auto; padding: 0; border: 0; border-radius: 28px 28px 0 0; background: var(--page); color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+.sheet::backdrop { background: rgb(17 17 17 / .55); }
+.sheet[open] { animation: rise 440ms cubic-bezier(.2, .9, .3, 1); }
+.sheet[open]::backdrop { animation: dim 220ms ease-out; }
+.sheet-in { display: grid; gap: 14px; padding: 16px 20px 24px; }
+.sheet-top { display: flex; align-items: center; justify-content: space-between; }
+.sheet-top .over { margin: 0; }
+.x { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 20px; background: var(--row); cursor: pointer; transition: border-radius var(--spring); }
+.x:hover { border-radius: 12px; }
+.x svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.sheet-head { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; }
+.sheet-head .ph { width: 96px; height: 96px; min-height: 0; border-radius: 0; background: var(--row); clip-path: var(--scallop); }
+.sheet-head h3 { font-size: 26px; line-height: 30px; font-weight: 650; }
+.sheet-head p { font-size: 14px; line-height: 20px; color: var(--label); }
+.sheet-head .stamp { display: inline-grid; margin: 10px 0 0 2px; }
+.claim { padding: 18px 20px 20px; border-radius: 24px; background: var(--ink); color: #fff; }
+.claim small { display: block; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--on-lead-soft); }
+.claim p { margin-top: 8px; font-size: 18px; line-height: 30px; color: var(--on-lead-soft); }
+.claim p b { color: #fff; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; font-variation-settings: 'ROND' 100; }
+.claim .times { display: inline-flex; align-items: center; height: 32px; margin-top: 12px; padding: 0 14px; border-radius: 16px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; }
+.since { margin: 0 4px; font-size: 14px; line-height: 20px; color: var(--label); }
+.versus { display: grid; gap: 12px; padding: 16px 18px 18px; border-radius: 24px; background: var(--row); }
+.vs { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; align-items: baseline; }
+.vs span { font-size: 14px; line-height: 20px; font-weight: 500; }
+.vs b { font-size: 18px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vs i { grid-column: 1 / -1; width: 0; height: 12px; border-radius: 6px; background: var(--ink); transition: width 700ms cubic-bezier(.3, 1.2, .4, 1); }
+.vs.mk i { background: #8c8c8c; }
+.verdict { font-size: 14px; line-height: 20px; font-weight: 600; }
+.lines { display: grid; margin: 0 4px; }
+.lines div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 2px dashed var(--row-deep); font-size: 14px; line-height: 20px; }
+.lines dt { flex: none; color: var(--label); }
+.lines dd { margin: 0; text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+.done { height: 52px; border: 0; border-radius: 26px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 500; cursor: pointer; transition: border-radius var(--spring); }
+.done:hover { border-radius: 16px; }
+html:has(.sheet[open]) { overflow: hidden; }
+
 /* Waiting and trouble */
 .row.ghost { min-height: 120px; animation: ghost 1.2s ease-in-out infinite alternate; }
 .row.ghost:first-child { min-height: 188px; border-radius: 28px; margin-bottom: 6px; }
@@ -148,6 +192,8 @@ button { font: inherit; color: inherit; }
 @keyframes nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 @keyframes tape { to { transform: translateX(-50%); } }
 @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.7); opacity: .35; } }
+@keyframes rise { from { transform: translateY(100%); } }
+@keyframes dim { from { opacity: 0; } }
 @keyframes ghost { from { opacity: 1; } to { opacity: .45; } }
 
 /* Narrowest phones: the big number drops a size so it never touches the week chip. */
@@ -186,6 +232,7 @@ button { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .mark .spin, .cta svg, .tape-run, .chip.live i, .row.ghost { animation: none; }
+  .mark .spin, .cta svg, .tape-run, .chip.live i, .row.ghost, .sheet[open], .sheet[open]::backdrop { animation: none; }
+  .vs i { transition: none; }
   .group button, .row, .cta, .cheer { transition: none; }
 }

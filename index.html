@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <div class="shell">
@@ -47,7 +47,7 @@
       <span class="chip demo" data-demo hidden>Demo data</span>
       <span class="asof" data-asof></span>
     </div>
-    <span class="over" id="rankedby">Ranked by</span>
+    <div class="overline"><span class="over" id="rankedby">Ranked by</span><span class="over">Tap a face for the receipt</span></div>
     <div class="group" role="group" aria-labelledby="rankedby">
       <button type="button" data-sort="week" aria-pressed="false">1 week</button>
       <button type="button" data-sort="cagr" aria-pressed="true">All-time CAGR</button>
@@ -62,7 +62,42 @@
   </main>
 
 </div>
+<dialog class="sheet" data-sheet aria-labelledby="sheet-name">
+  <div class="sheet-in">
+    <div class="sheet-top">
+      <span class="over">The receipt</span>
+      <button type="button" class="x" data-close aria-label="Close the receipt">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-head">
+      <span class="ph" data-s-photo><span class="ini" data-s="initials"></span></span>
+      <div>
+        <h3 id="sheet-name" data-s="name"></h3>
+        <p data-s="role"></p>
+        <span class="stamp" data-s-stamp hidden><span data-s="stamp1"></span><span data-s="stamp2"></span></span>
+      </div>
+    </div>
+    <div class="claim">
+      <small>Share price of <span data-s="symbol"></span>, adjusted for splits and dividends</small>
+      <p><b data-s="from"></b> on <span data-s="start"></span><br>is <b data-s="to"></b> on <span data-s="end"></span></p>
+      <span class="times" data-s="times"></span>
+    </div>
+    <p class="since" data-s="since"></p>
+    <div class="versus">
+      <div class="vs"><span data-s="who"></span><b data-s="cagr"></b><i data-s-bar="me"></i></div>
+      <div class="vs mk"><span>S&amp;P 500, same years</span><b data-s="market"></b><i data-s-bar="mk"></i></div>
+      <p class="verdict" data-s="verdict"></p>
+    </div>
+    <dl class="lines">
+      <div><dt>Symbol</dt><dd data-s="symbol"></dd></div>
+      <div><dt>Prices</dt><dd>Yahoo Finance</dd></div>
+      <div><dt>Photo</dt><dd data-s="credit"></dd></div>
+    </dl>
+    <button type="button" class="done" data-close>Close</button>
+  </div>
+</dialog>
 <script src="config.js"></script>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>

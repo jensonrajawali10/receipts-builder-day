@@ -103,7 +103,7 @@ function makeRow(person) {
     li.innerHTML = '<span class="nm"><b data-b="name"></b><span>The market line</span></span>' + numbers;
   } else {
     li.innerHTML = '<span class="rk" data-b="rank"></span><span class="ph"><span class="ini" data-b="initials"></span></span>'
-      + '<span class="nm"><b data-b="name"></b><span data-b="role"></span></span>' + numbers
+      + '<span class="nm"><button type="button" class="who" data-open><b data-b="name"></b></button><span data-b="role"></span></span>' + numbers
       + '<span class="stamp" data-stamp hidden><span data-b="stamp1"></span><span data-b="stamp2"></span></span>'
       + '<button type="button" class="cheer" data-cheer><span>Cheer</span><b data-b="cheers">0</b></button>';
   }
@@ -138,6 +138,7 @@ function fillRow(li, person, rank) {
     if (!firstPaint && !still()) count.animate([{ scale: '1' }, { scale: '1.5' }, { scale: '1' }], { duration: 380, easing: SPRING });
   }
   $('[data-cheer]', li).setAttribute('aria-label', 'Cheer for ' + person.name + ', ' + cheers + ' so far');
+  $('[data-open]', li).setAttribute('aria-label', person.name + ': open the receipt');
   const frame = $('.ph', li);
   const shown = $('img', frame);
   if (person.photo_url && (!shown || shown.dataset.src !== person.photo_url)) {
@@ -366,6 +367,72 @@ async function cheer(id) {
   if (counted !== null && counted + (mine.get(id) || 0) > now.cheers) { now.cheers = counted + (mine.get(id) || 0); render(); }
 }
 
+// ---------- the receipt: the working behind one person's number ----------
+const sheet = $('[data-sheet]');
+function money(value, currency) {
+  if (value === null) return 'n/a';
+  const code = String(currency || 'USD');
+  if (code === 'GBp' || code === 'GBX') return value.toLocaleString('en-GB', { maximumFractionDigits: value < 100 ? 2 : 0 }) + 'p';
+  try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: code.toUpperCase(), minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value); }
+  catch (error) { return value.toFixed(2) + ' ' + code; }
+}
+function openSheet(id) {
+  const person = people.get(id);
+  if (!person || person.kind === 'benchmark' || !sheet || typeof sheet.showModal !== 'function') return;
+  const put = (name, text) => { for (const node of sheet.querySelectorAll('[data-s="' + name + '"]')) node.textContent = text; };
+  put('name', person.name || '');
+  put('role', person.role || '');
+  put('initials', initials(person.name));
+  put('symbol', person.symbol || '');
+  put('from', money(person.start_price, person.currency));
+  put('start', day(person.start_date));
+  put('to', money(person.last_price, person.currency));
+  put('end', day(person.price_date));
+  const times = person.start_price && person.last_price ? person.last_price / person.start_price : null;
+  put('times', times === null ? '' : '\u00d7' + (times >= 100 ? Math.round(times).toLocaleString('en-US') : times >= 10 ? times.toFixed(1) : times.toFixed(2)) + ' the starting price');
+  $('[data-s="times"]', sheet).hidden = times === null;
+  put('since', person.since_label ? 'Counted ' + person.since_label + '.' : '');
+  put('who', person.name || '');
+  put('cagr', pct(person.cagr_pct) + ' a year');
+  put('market', pct(person.market_cagr_pct) + ' a year');
+  put('credit', person.photo_url && person.credit ? person.credit : 'No photo');
+
+  const known = person.cagr_pct !== null && person.market_cagr_pct !== null;
+  const beat = known && person.cagr_pct > person.market_cagr_pct;
+  const gap = known ? Math.abs(person.cagr_pct - person.market_cagr_pct).toFixed(1) : '';
+  put('verdict', !known ? '' : beat ? 'Beat the market by ' + gap + ' points a year.' : 'Lost to an index fund by ' + gap + ' points a year.');
+  const stamp = $('[data-s-stamp]', sheet);
+  stamp.hidden = !known;
+  stamp.dataset.verdict = beat ? 'beat' : 'lost';
+  put('stamp1', beat ? 'Beat the' : 'Lost to an');
+  put('stamp2', beat ? 'market' : 'index fund');
+
+  // two bars on one scale: theirs and the market's over the same years
+  const top = Math.max(Math.abs(person.cagr_pct || 0), Math.abs(person.market_cagr_pct || 0), 1);
+  const width = (value) => Math.max(3, (Math.abs(value || 0) / top) * 100) + '%';
+  const me = $('[data-s-bar="me"]', sheet);
+  const market = $('[data-s-bar="mk"]', sheet);
+  me.style.width = market.style.width = '0';
+  setTimeout(() => { me.style.width = width(person.cagr_pct); market.style.width = width(person.market_cagr_pct); }, 60);
+
+  const frame = $('[data-s-photo]', sheet);
+  for (const old of frame.querySelectorAll('img')) old.remove();
+  if (person.photo_url) {
+    const img = new Image();
+    img.alt = '';
+    img.onerror = () => img.remove();
+    img.src = person.photo_url;
+    frame.append(img);
+  }
+  sheet.showModal();
+  sheet.scrollTop = 0;
+}
+if (sheet) {
+  sheet.addEventListener('click', (event) => {
+    if (event.target === sheet || event.target.closest('[data-close]')) sheet.close();
+  });
+}
+
 let channel = null;
 function listen() {
   if (channel) return;
@@ -425,6 +492,8 @@ async function start() {
 document.addEventListener('click', (event) => {
   const clap = event.target.closest('[data-cheer]');
   if (clap) { cheer(clap.closest('.row').dataset.id); return; }
+  const who = event.target.closest('[data-open]');
+  if (who) { openSheet(who.closest('.row').dataset.id); return; }
   const sort = event.target.closest('[data-sort]');
   if (sort && sort.dataset.sort !== sortBy) {
     sortBy = sort.dataset.sort;

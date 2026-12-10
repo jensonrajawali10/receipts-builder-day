@@ -45,7 +45,6 @@
       <div class="status">
         <span class="chip live" data-live><i></i><span data-live-text>Loading</span></span>
         <span class="asof" data-asof></span>
-        <a class="chip cheers" href="#cheer-h" data-cheers-chip hidden></a>
       </div>
       <h2 class="over" id="three-h">Top three right now, by growth a year</h2>
       <ol class="list" data-three>
@@ -66,89 +65,69 @@
   <section class="sec" aria-labelledby="verdict-h">
     <p class="over">The verdict so far</p>
     <h2 id="verdict-h">So, who did?</h2>
-    <div class="verdict">
+    <div class="bento">
       <article class="tile beat">
-        <p class="big"><b data-beat>0</b><span>of <span data-total>0</span></span></p>
-        <p class="what">beat the market over their own years</p>
-        <div class="faces" data-beat-faces></div>
+        <b class="num" data-beat>0</b>
+        <p class="what">of <span data-total>0</span> beat the market over their own years</p>
       </article>
       <article class="tile lost">
-        <p class="big"><b data-lost>0</b></p>
+        <b class="num" data-lost>0</b>
         <p class="what">lost to an index fund</p>
-        <div class="faces" data-lost-faces></div>
       </article>
-      <article class="tile mover" data-riser>
-        <p class="what" data-mover-label>This week's biggest riser</p>
-        <div class="who"><span class="face" data-mover-face></span><span class="nm"><b data-mover-name></b><span data-mover-role></span></span><span class="wk" data-mover-pct></span></div>
+      <article class="tile wide">
+        <p class="label">This week's best and worst</p>
+        <div class="mv" data-riser><span class="face" data-mover-face></span><b data-mover-name></b><span class="wk" data-mover-pct></span></div>
+        <div class="mv" data-faller><span class="face" data-mover-face></span><b data-mover-name></b><span class="wk" data-mover-pct></span></div>
       </article>
-      <article class="tile mover" data-faller>
-        <p class="what" data-mover-label>This week's biggest faller</p>
-        <div class="who"><span class="face" data-mover-face></span><span class="nm"><b data-mover-name></b><span data-mover-role></span></span><span class="wk" data-mover-pct></span></div>
+      <article class="tile wide">
+        <p class="label">The room's pick</p>
+        <div class="mv" data-pick><span class="face" data-pick-face hidden></span><b data-pick-name>Nobody yet</b><span class="ct" data-pick-count hidden></span></div>
+        <p class="sub"><span data-cheers>0</span> <span data-cheers-word>cheers so far</span>. <a href="board.html">Cheer on the board</a></p>
       </article>
     </div>
   </section>
 
-  <!-- 3. How to read it, using the current leader's real row -->
+  <!-- 3. How to read it: the current no. 1's real row, taken apart -->
   <section class="sec" aria-labelledby="read-h">
     <p class="over">How to read it</p>
-    <h2 id="read-h">Two numbers and one line</h2>
-    <div class="cards">
-      <article class="card">
-        <span class="wk" data-ex-week></span>
-        <h3>1 week</h3>
-        <p>The latest closing price against the close five trading days earlier.</p>
-        <p class="eg" data-ex-week-text></p>
-      </article>
-      <article class="card">
-        <b class="cg" data-ex-cagr></b>
-        <h3>All-time CAGR</h3>
-        <p>Growth a year, compounded, from that person's start date to the latest close. The start is when they became CEO, the IPO, the fund's launch, or where the price data begins.</p>
-        <p class="eg" data-ex-cagr-text></p>
-      </article>
-      <article class="card">
-        <span class="line"><b>S&amp;P 500</b><b data-ex-market></b></span>
-        <h3>The market line</h3>
-        <p>What a plain S&amp;P 500 index fund did over exactly the same years.</p>
-        <p class="eg" data-ex-market-text></p>
-      </article>
+    <h2 id="read-h">One row, three numbers</h2>
+    <div class="anat">
+      <div class="who">
+        <span class="face big" data-ex-face></span>
+        <span class="nm"><small>The current no. 1, as the example</small><b data-ex-name></b><span data-ex-role></span></span>
+      </div>
+      <ol class="items">
+        <li>
+          <div><h3>1 week</h3><p>The latest closing price against the close five trading days earlier.</p></div>
+          <span class="wk" data-ex-week></span>
+        </li>
+        <li>
+          <div><h3>A year, all-time</h3><p data-ex-cagr-text>Growth a year, compounded, from their start date to the latest close.</p></div>
+          <b class="cg" data-ex-cagr></b>
+        </li>
+        <li>
+          <div><h3>S&amp;P 500, same years</h3><p data-ex-market-text>What a plain index fund did over exactly the same years.</p></div>
+          <span class="line" data-ex-market></span>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <!-- 4. Cheers: the one thing a visitor can change -->
-  <section class="sec" aria-labelledby="cheer-h">
-    <p class="over">Your turn</p>
-    <h2 id="cheer-h">Who is the room backing?</h2>
-    <div class="cheer">
-      <div class="pick">
-        <p class="what">The room's pick</p>
-        <div class="who" data-pick>
-          <span class="face" data-pick-face></span><span class="faces" data-pick-faces hidden></span>
-          <span class="nm"><b data-pick-name>Nobody yet</b><span data-pick-sub>Be the first to cheer.</span></span>
-        </div>
-        <p class="tally"><b data-cheers>0</b><span data-cheers-word>cheers so far</span></p>
-      </div>
-      <div class="vote">
-        <p class="hint">Tap a name to cheer. Every tap is counted in the database and shows up on every open screen.</p>
-        <div class="names" data-names></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. How it works -->
+  <!-- 4. How it works -->
   <section class="sec" aria-labelledby="how-h">
     <p class="over">How it works</p>
     <h2 id="how-h">Built tonight at Builder Day, on Supabase</h2>
     <ol class="steps">
-      <li><b>1</b><h3>The numbers sit in a database</h3><p>One Supabase table holds each person, their prices and their cheers. This page reads it directly.</p></li>
-      <li><b>2</b><h3>Realtime pushes every change</h3><p>When a number or a cheer changes, Supabase Realtime sends it to every open screen. Nobody refreshes.</p></li>
-      <li><b>3</b><h3>A database function counts cheers</h3><p>A cheer adds exactly one. It is the only thing a visitor can change; everything else is read-only.</p></li>
+      <li><h3>A database holds the numbers</h3><p>One Supabase table: each person, their prices and their cheers.</p></li>
+      <li><h3>Realtime pushes every change</h3><p>A new number or a cheer reaches every open screen. Nobody refreshes.</p></li>
+      <li><h3>A database function counts cheers</h3><p>It is the only thing a visitor can change. Everything else is read-only.</p></li>
     </ol>
     <a class="cta" href="board.html">Open the live board
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
     </a>
   </section>
 
-  <!-- 6. Small print -->
+  <!-- 5. Small print -->
   <footer class="fine">
     <p>Prices are adjusted closing prices from Yahoo Finance<span data-fine-date></span>. This is the price growth of a company or fund, not anybody's personal returns, and not financial advice.</p>
     <p data-credits hidden></p>

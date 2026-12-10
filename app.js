@@ -58,7 +58,9 @@ function countTo(node, to, format) {
   cancelAnimationFrame(node._frame);
   const from = typeof node._value === 'number' ? node._value : 0;
   node._value = to;
-  if (to === null || still() || from === to) { node.textContent = format(to); return; }
+  // a tab in the background gets no animation frames, so write the final figure straight away there
+  if (to === null || still() || from === to || document.hidden) { node.textContent = format(to); return; }
+  node.textContent = format(from);
   const start = performance.now();
   const length = 800;
   const step = (now) => {
@@ -232,6 +234,45 @@ async function refresh() {
   take(data || []);
 }
 
+// ---------- realtime: every open screen hears every change ----------
+// One change to one row: update it, let the board re-sort itself, and give the row a small pop.
+function change(event) {
+  const kind = event.eventType;
+  if (kind === 'DELETE') {
+    const gone = event.old && event.old.id;
+    if (gone !== undefined && gone !== null) people.delete(String(gone));
+    render();
+    return;
+  }
+  if (!event.new || event.new.id === undefined || event.new.id === null) return;
+  const next = clean(event.new);
+  const previous = people.get(next.id);
+  people.set(next.id, next);
+  render();
+  const li = rows.get(next.id);
+  const moved = previous && (previous.cagr_pct !== next.cagr_pct || previous.week_pct !== next.week_pct);
+  if (li && moved && !still()) {
+    li.animate([{ scale: '1' }, { scale: '1.03' }, { scale: '1' }], { duration: 480, easing: SPRING });
+  }
+}
+
+let channel = null;
+function listen() {
+  if (channel) return;
+  channel = db.channel('receipts-board')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'people' }, change)
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        setLive('Live');
+        refresh().catch(() => {}); // catch up on anything missed while connecting
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        setLive('Reconnecting', false);
+      }
+    });
+  // safety net: if the live connection drops quietly, the numbers still catch up
+  setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, 45000);
+}
+
 async function start() {
   showState('');
   if (!people.size) {
@@ -250,6 +291,7 @@ async function start() {
     }
     await refresh();
     setLive('Live');
+    listen();
   } catch (error) {
     console.warn('Receipts could not load the board:', error && error.message ? error.message : error);
     for (const ghost of list.querySelectorAll('.ghost')) ghost.remove();

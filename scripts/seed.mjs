@@ -37,7 +37,7 @@ const PEOPLE = [
   {
     id: 'buffett', name: 'Warren Buffett', role: 'Berkshire Hathaway',
     symbols: [{ symbol: 'BRK-A' }], start: '1993-01-29',
-    since_label: 'since Jan 1993, where shared price data starts. He ran it from 1965 until the end of 2025.',
+    since_label: 'since Jan 1993, where shared price data starts. He ran it from 1965 until the end of 2025. He died on 1 December 2026.',
     photo_url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_%28cropped%29.jpg/330px-Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_%28cropped%29.jpg',
     credit: 'USA International Trade Administration, public domain',
   },

@@ -1,0 +1,98 @@
+/* Receipts: famous last words. Self-contained copy of the board's look (styles.css): Material 3 Expressive
+   shapes in black, grey and white. Green and red appear only on the verdict stamps. */
+:root {
+  --page: #ffffff;
+  --row: #e6e6e6;
+  --row-deep: #d9d9d9;
+  --ink: #111111;
+  --label: #5c5c5c;
+  --up: #12d06a;
+  --on-up: #04210f;
+  --down: #ff4a2b;
+  --on-down: #240700;
+  --on-lead-soft: #c8c8c8;
+  --spring: 380ms cubic-bezier(.42, 1.67, .21, .9);
+  --ease: 200ms cubic-bezier(.34, .8, .34, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; background: var(--page); color: var(--ink); font: 400 16px/24px 'Google Sans Flex', 'Google Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.shell { max-width: 592px; margin: 0 auto; padding: 0 16px 56px; }
+
+/* Top of the page */
+.hero { min-width: 0; padding: 20px 4px 22px; }
+.back { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px -4px; }
+.home { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 10px; border-radius: 18px; background: var(--row); color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 500; text-decoration: none; transition: border-radius var(--spring); }
+.home.plain { padding: 0 14px; }
+.home:hover { border-radius: 10px; }
+.home svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mark { display: block; width: 36px; height: 36px; }
+.mark svg { display: block; width: 100%; height: 100%; }
+.mark .spin { fill: var(--ink); transform-origin: 16px 16px; animation: spin 26s linear infinite; }
+.mark .tick { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.hero h1 { margin-top: 12px; font-size: clamp(46px, 14vw, 72px); line-height: .96; font-weight: 600; letter-spacing: -.03em; font-variation-settings: 'ROND' 100; text-wrap: balance; }
+.ask { margin-top: 10px; max-width: 22em; font-size: 22px; line-height: 27px; font-weight: 500; letter-spacing: -.01em; text-wrap: balance; }
+
+/* Filter chips, the same as the board's group chips */
+.calls { min-width: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.fchip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--row); color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: border-radius var(--spring), background-color var(--ease), color var(--ease); }
+.fchip b { font-size: 12px; font-weight: 600; color: var(--label); font-variant-numeric: tabular-nums; }
+.fchip:hover { background: var(--row-deep); }
+.fchip[aria-pressed="true"] { border-radius: 18px; background: var(--ink); color: #fff; }
+.fchip[aria-pressed="true"] b { color: var(--on-lead-soft); }
+
+/* The cards */
+.deck { display: grid; gap: 8px; }
+.call { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px; border-radius: 28px; background: var(--row); }
+.call-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.who { min-width: 0; }
+.who b { display: block; font-size: 20px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+.who time { display: block; font-size: 14px; line-height: 20px; color: var(--label); }
+.quote { font-size: clamp(24px, 6.8vw, 30px); line-height: 1.14; font-weight: 600; letter-spacing: -.015em; font-variation-settings: 'ROND' 100; text-wrap: balance; overflow-wrap: anywhere; quotes: '\201C' '\201D'; }
+.quote::before { content: open-quote; }
+.quote::after { content: close-quote; }
+.ctx { font-size: 14px; line-height: 20px; color: var(--label); text-wrap: pretty; }
+
+/* The stamp, pressed on at a slight angle like the board's. Red for a call that aged badly, green for one that aged well. */
+.vstamp { flex: none; display: inline-grid; margin: 2px 2px 0 0; padding: 5px 9px 4px; border: 2px solid var(--ink); border-radius: 8px; font-size: 11px; line-height: 13px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; white-space: nowrap; rotate: 4deg; }
+.vstamp[data-verdict="aged_badly"] { background: var(--down); color: var(--on-down); }
+.vstamp[data-verdict="aged_well"] { background: var(--up); color: var(--on-up); }
+
+/* The receipt: what happened next, on a black card */
+.rcpt { margin-top: auto; padding: 14px 16px 16px; border-radius: 20px; background: var(--ink); color: #fff; }
+.rcpt small { display: block; margin-bottom: 4px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .5px; color: var(--on-lead-soft); }
+.rcpt p { font-size: 16px; line-height: 23px; font-weight: 500; text-wrap: pretty; overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.src { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 18px; border-radius: 20px; background: var(--page); color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: border-radius var(--spring); }
+.src.clip { background: var(--ink); color: #fff; }
+.src:hover { border-radius: 12px; }
+.src svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.src-name { min-width: 0; font-size: 13px; line-height: 18px; color: var(--label); overflow-wrap: anywhere; }
+
+/* Loading and errors */
+.state { display: grid; justify-items: start; gap: 12px; padding: 20px; border-radius: 28px; background: var(--row); font-size: 15px; line-height: 22px; }
+.retry { height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; transition: border-radius var(--spring); }
+.retry:hover { border-radius: 12px; }
+.state-plain { margin-top: 12px; font-size: 14px; color: var(--label); }
+
+.foot { display: grid; gap: 10px; margin: 28px 4px 0; font-size: 14px; line-height: 20px; color: var(--label); }
+.foot p { overflow-wrap: anywhere; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Wide screens: two cards side by side */
+@media (min-width: 900px) {
+  .shell { max-width: 1080px; padding: 0 32px 72px; }
+  .hero { padding-top: 32px; }
+  .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .call { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark .spin { animation: none; }
+  .home, .fchip, .src, .retry { transition: none; }
+}

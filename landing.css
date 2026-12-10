@@ -230,3 +230,11 @@ button { font: inherit; color: inherit; }
   .qr b { font-size: 32px; line-height: 38px; }
   .qr span { font-size: 15px; line-height: 22px; }
 }
+
+/* The way in to the Famous last words page: one clear card under the top three. */
+.words { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 14px 20px 14px 22px; border-radius: 24px; background: var(--ink); color: #fff; text-decoration: none; transition: border-radius var(--spring); }
+.words b { display: block; font-size: 18px; line-height: 24px; font-weight: 650; }
+.words small { display: block; font-size: 13px; line-height: 18px; color: #c8c8c8; }
+.words::after { content: ''; flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--go) center / contain no-repeat; mask: var(--go) center / contain no-repeat; --go: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m0 0l-6-6m6 6l-6 6'/%3E%3C/svg%3E"); }
+.words:hover { border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) { .words { transition: none; } }

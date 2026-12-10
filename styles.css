@@ -1,0 +1,158 @@
+/* Receipts. Material 3 Expressive shapes and motion in our own colours: black, grey and white.
+   Green and red appear only on the week chips. */
+:root {
+  --page: #ffffff;
+  --row: #e6e6e6;
+  --row-deep: #d9d9d9;
+  --ink: #111111;
+  --label: #5c5c5c;
+  --up: #12d06a;
+  --on-up: #04210f;
+  --down: #ff4a2b;
+  --on-down: #240700;
+  --lead: #111111;
+  --on-lead: #ffffff;
+  --on-lead-soft: #c8c8c8;
+  --spring: 380ms cubic-bezier(.42, 1.67, .21, .9);
+  --ease: 200ms cubic-bezier(.34, .8, .34, 1);
+  --scallop: circle(50%);
+}
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: light; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; background: var(--page); color: var(--ink); font: 400 16px/24px 'Google Sans Flex', 'Google Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+.shell { max-width: 592px; margin: 0 auto; padding: 0 16px 56px; }
+
+/* Landing */
+.hero { min-width: 0; padding: 28px 4px 28px; }
+.mark { display: block; width: 44px; height: 44px; }
+.mark svg { display: block; width: 100%; height: 100%; }
+.mark .spin { fill: var(--ink); transform-origin: 16px 16px; animation: spin 26s linear infinite; }
+.mark .tick { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.hero h1 { margin-top: 18px; font-size: clamp(64px, 20vw, 84px); line-height: .96; font-weight: 600; letter-spacing: -.03em; font-variation-settings: 'ROND' 100; }
+.ask { margin-top: 10px; font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -.01em; text-wrap: balance; }
+.lede { margin-top: 12px; max-width: 30em; font-size: 16px; line-height: 24px; color: var(--label); text-wrap: pretty; }
+.cta { display: inline-flex; align-items: center; gap: 10px; height: 60px; margin-top: 22px; padding: 0 26px 0 30px; border-radius: 30px; background: var(--ink); color: #fff; font-size: 20px; line-height: 28px; font-weight: 500; text-decoration: none; transition: border-radius var(--spring), padding var(--spring); }
+.cta svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: nudge 1.8s cubic-bezier(.4, 0, .2, 1) infinite; }
+.cta:hover { border-radius: 18px; padding: 0 30px 0 34px; }
+.cta:active { border-radius: 12px; }
+
+/* The tape: this week's moves, running along like a ticker. */
+.tape { margin-top: 26px; height: 44px; overflow: hidden; border-radius: 22px; background: var(--row); }
+.tape-run { display: inline-flex; align-items: center; height: 100%; white-space: nowrap; animation: tape 36s linear infinite; }
+.tape-run span.it { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 14px; font-weight: 500; }
+.tape-run .wk { height: 24px; padding: 0 8px; font-size: 13px; }
+
+/* Board */
+.board { min-width: 0; scroll-margin-top: 8px; }
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; margin: 0 4px 14px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border-radius: 16px; background: var(--row); font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; }
+.chip.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); animation: pulse 1.6s ease-in-out infinite; }
+.chip.live[data-live="off"] i { animation: none; opacity: .35; }
+.chip.demo { background: var(--ink); color: #fff; }
+.asof { font-size: 14px; line-height: 20px; color: var(--label); }
+.over { display: block; margin: 0 4px 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .5px; color: var(--label); }
+
+/* Connected button group: the chosen one goes fully round and black. */
+.group { display: flex; gap: 2px; margin-bottom: 16px; }
+.group button { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 12px; border: 0; border-radius: 8px; cursor: pointer; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; color: var(--label); background: var(--row); transition: border-radius var(--spring), background-color var(--ease), color var(--ease); }
+.group button:first-child { border-radius: 24px 8px 8px 24px; }
+.group button:last-child { border-radius: 8px 24px 24px 8px; }
+.group button:hover { background: var(--row-deep); }
+.group button[aria-pressed="true"] { border-radius: 24px; background: var(--ink); color: #fff; }
+.group button:active { border-radius: 12px; }
+.group button[aria-pressed="true"]::before { content: ''; flex: none; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E"); }
+
+/* The list: separate containers 2px apart, small corners where rows meet, large ones at the ends of a run. */
+.list { list-style: none; padding: 0; display: grid; gap: 2px; }
+.row { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; grid-template-areas: "ph nm nm" "ph wk cg"; column-gap: 16px; row-gap: 6px; padding: 12px 16px 12px 12px; background: var(--row); border-radius: 6px; transition: border-radius var(--spring); }
+.row.run-start { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+.row.run-end { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+.ph { grid-area: ph; position: relative; align-self: stretch; min-height: 96px; display: grid; place-items: center; overflow: hidden; border-radius: 16px; background: var(--row-deep); }
+.ph .ini { font-size: 24px; font-weight: 600; color: var(--label); font-variation-settings: 'ROND' 100; }
+.ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.rk { position: absolute; left: 6px; top: 6px; z-index: 1; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 12px; line-height: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.nm { grid-area: nm; min-width: 0; padding-top: 2px; }
+.nm b { display: block; font-size: 20px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+.nm > span { display: block; font-size: 14px; line-height: 20px; color: var(--label); }
+.wkbox { grid-area: wk; align-self: end; justify-self: start; display: grid; gap: 3px; }
+.cgbox { grid-area: cg; align-self: end; justify-self: end; display: grid; gap: 1px; text-align: right; }
+.wkbox small, .cgbox small { font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .5px; color: var(--label); white-space: nowrap; }
+.wk { justify-self: start; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--row-deep); color: var(--ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wk[data-dir="up"] { background: var(--up); color: var(--on-up); }
+.wk[data-dir="down"] { background: var(--down); color: var(--on-down); }
+/* The CAGR is set narrower and rounder (the typeface's width and roundness axes) so a big number fits. */
+.cg { display: block; margin-bottom: -3px; font-size: 38px; line-height: 1; font-weight: 700; font-stretch: 80%; font-variation-settings: 'ROND' 100; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* The leader: a black card with the portrait cut to a scalloped edge. */
+.row.first { --hero: clamp(104px, 30vw, 148px); grid-template-columns: var(--hero) minmax(0, 1fr); grid-template-areas: "ph nm" "ph wk" "ph cg"; grid-template-rows: auto 1fr auto; row-gap: 10px; margin-bottom: 6px; padding: 20px 20px 20px 16px; background: var(--lead); color: var(--on-lead); border-radius: 28px; }
+.row.first .ph { width: var(--hero); height: var(--hero); min-height: 0; align-self: center; border-radius: 0; background: #fff; clip-path: var(--scallop); }
+.row.first .ph .ini { font-size: 36px; color: var(--ink); }
+.row.first .rk { left: 12px; top: 16px; min-width: 32px; height: 32px; border-radius: 16px; background: #fff; color: var(--ink); font-size: 16px; line-height: 20px; }
+.row.first .nm b { font-size: 26px; line-height: 30px; font-weight: 650; }
+.row.first .nm > span, .row.first small { color: var(--on-lead-soft); }
+.row.first .wk:not([data-dir="up"]):not([data-dir="down"]) { background: #fff; }
+.row.first .wkbox { align-self: start; }
+.row.first .cg { margin: 0 0 -4px; font-size: clamp(44px, 13vw, 64px); }
+
+/* The market line: the S&P 500, drawn as an outlined bar across the board. Above it beat the market. */
+.row.market { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nm wk cg"; align-items: center; column-gap: 14px; margin: 24px 0; padding: 10px 22px; background: var(--page); border-radius: 36px; box-shadow: inset 0 0 0 2.5px var(--ink); }
+.row.market::before, .row.market::after { position: absolute; left: 0; right: 0; text-align: center; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--label); }
+.row.market::before { content: '\25B2  beat the market'; bottom: calc(100% + 4px); }
+.row.market::after { content: '\25BC  lost to the market'; top: calc(100% + 4px); }
+.row.market:first-child { margin-top: 0; }
+.row.market:first-child::before { content: none; }
+.row.market:last-child::after { content: none; }
+.row.market .nm { padding: 0; }
+.row.market .nm b { font-size: 18px; line-height: 22px; }
+.row.market .nm > span { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--ink); }
+.row.market small { display: none; }
+.row.market .wkbox, .row.market .cgbox { align-self: center; }
+.row.market .cg { margin: 0; font-size: 28px; }
+
+/* Waiting and trouble */
+.row.ghost { min-height: 120px; animation: ghost 1.2s ease-in-out infinite alternate; }
+.row.ghost:first-child { min-height: 188px; border-radius: 28px; margin-bottom: 6px; }
+.state { margin-top: 12px; padding: 20px; border-radius: 24px; background: var(--row); }
+.state p { font-size: 16px; line-height: 24px; }
+.retry { height: 40px; margin-top: 12px; padding: 0 20px; border: 0; border-radius: 20px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; }
+.state-plain { margin-top: 12px; color: var(--label); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+@keyframes tape { to { transform: translateX(-50%); } }
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.7); opacity: .35; } }
+@keyframes ghost { from { opacity: 1; } to { opacity: .45; } }
+
+/* Narrowest phones: the big number drops a size so it never touches the week chip. */
+@media (max-width: 379px) {
+  .cg { font-size: 32px; }
+  .row { column-gap: 12px; }
+  .row.market { padding: 10px 18px; column-gap: 10px; }
+  .row.market .cg { font-size: 24px; }
+  .row.market .nm b { font-size: 16px; }
+}
+
+/* Wide screens: the landing sits beside the board and stays put while the board scrolls. */
+@media (min-width: 1000px) {
+  .shell { max-width: 1200px; display: grid; grid-template-columns: minmax(0, 1fr) 560px; column-gap: 80px; align-items: start; padding: 0 40px 72px; }
+  .hero { position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 100vh; padding: 40px 0; }
+  .mark { width: 64px; height: 64px; }
+  .hero h1 { margin-top: 28px; font-size: clamp(104px, 10.5vw, 148px); }
+  .ask { margin-top: 18px; font-size: 40px; line-height: 44px; }
+  .lede { margin-top: 18px; font-size: 18px; line-height: 28px; }
+  .cta { height: 72px; margin-top: 32px; padding: 0 34px 0 40px; border-radius: 36px; font-size: 24px; }
+  .cta:hover { padding: 0 38px 0 44px; border-radius: 22px; }
+  .tape { align-self: stretch; margin-top: 44px; }
+  .board { padding-top: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .mark .spin, .cta svg, .tape-run, .chip.live i, .row.ghost { animation: none; }
+  .group button, .row, .cta { transition: none; }
+}

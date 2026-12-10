@@ -14,6 +14,9 @@ Built from scratch during the 90 minutes of Supabase Builder Day Singapore, 10 D
 - Cheer for your pick. Every open screen sees the count move, and "Room's pick" ranks by cheers.
 - Tap a face for the receipt: the start price, the latest price, a chart of 100 growing against the market, and for the investors their current and past holdings.
 
+- Open the Funds tab: ten well-known funds (Temasek, Bridgewater, Renaissance and others) with their top holdings, current and past. They have no listed share, so they show holdings only and are not ranked.
+- Read [Famous last words](https://receipts-builder-day.vercel.app/calls.html): six famous market calls, each with its source and what happened next.
+
 The two "politician" rows are funds that copy the share trades members of the US Congress disclose, one per party. They are not any one politician's returns.
 
 ## How it uses Supabase
@@ -21,7 +24,7 @@ The two "politician" rows are funds that copy the share trades members of the US
 - **Database.** One table, `public.people`, holds each person, their numbers and their cheers. The page reads it directly with the publishable key.
 - **Realtime.** The page listens for changes to that table. When a number or a cheer changes, the rows re-sort on every open screen.
 - **A database function.** `cheer(person_id)` is the only thing a visitor can change. Row level security lets everyone read and nobody write.
-- **A second table.** `public.holdings` keeps each investor's top ten positions for the latest and the previous quarter.
+- **More tables.** `public.holdings` keeps each investor's and fund's top ten positions for the latest and the previous quarter, and `public.calls` keeps the Famous last words cards.
 
 The setup is in [`supabase/schema.sql`](supabase/schema.sql) and [`supabase/holdings.sql`](supabase/holdings.sql). [`supabase/admin.sql`](supabase/admin.sql) and [`supabase/admin_run.sql`](supabase/admin_run.sql) add two owner-only functions used to load data during the event; they refuse to run without a secret that is not in this repo.
 

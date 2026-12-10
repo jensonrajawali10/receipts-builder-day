@@ -128,6 +128,66 @@ const PEOPLE = [
     since_label: 'since the IPO, Jun 1998. He is co-founder and executive chairman, not CEO.',
     photo_url: null, credit: null, photo_lookup: 'Michael_J._Saylor',
   },
+  // More investors (round 6), each tied to a listed fund or company they run
+  // or front. For these the window opens at the first price Yahoo has (never
+  // before the S&P 500 data starts) and the label is written from that date:
+  // from_data 'listing' = its listing, 'fund' = the fund's first price,
+  // 'usd' = where the US dollar price line starts.
+  // Mohnish Pabrai (Pabrai Wagons Fund, WAGNX) is left out: Yahoo returned no prices for it.
+  {
+    id: "einhorn", name: "David Einhorn", role: "Greenlight Re, the reinsurer whose investments his fund manages",
+    symbols: [{ symbol: "GLRE" }], start: null, from_data: "listing", optional: true, expect: /Greenlight Capital Re/i,
+    since_label: '', note: null,
+    photo_url: null, credit: null, photo_lookup: "David_Einhorn_(hedge_fund_manager)",
+  },
+  {
+    id: "watsa", name: "Prem Watsa", role: "Fairfax Financial",
+    symbols: [{ symbol: "FRFHF" }], start: null, from_data: "usd", optional: true, expect: /Fairfax Financial/i,
+    since_label: '', note: "He is its founder, chairman and CEO.",
+    photo_url: null, credit: null, photo_lookup: "Prem_Watsa",
+  },
+  {
+    id: "gabelli", name: "Mario Gabelli", role: "Gabelli Equity Trust, a fund from his firm Gamco",
+    symbols: [{ symbol: "GAB" }], start: null, from_data: "fund", optional: true, expect: /Gabelli Equity Trust/i,
+    since_label: '', note: null,
+    photo_url: null, credit: null, photo_lookup: "Mario_Gabelli",
+  },
+  {
+    id: "baron", name: "Ron Baron", role: "Baron Partners Fund, from his firm Baron Capital",
+    symbols: [{ symbol: "BPTRX" }], start: null, from_data: "fund", optional: true, expect: /Baron Partners/i,
+    since_label: '', note: null,
+    photo_url: null, credit: null, photo_lookup: "Ronald_S._Baron",
+  },
+  {
+    id: "greenblatt", name: "Joel Greenblatt", role: "Gotham Absolute Return Fund, from his firm Gotham",
+    symbols: [{ symbol: "GARIX" }], start: null, from_data: "fund", optional: true, expect: /Gotham Absolute Return/i,
+    since_label: '', note: null,
+    photo_url: null, credit: null, photo_lookup: "Joel_Greenblatt",
+  },
+  {
+    id: "son", name: "Masayoshi Son", role: "SoftBank Group",
+    symbols: [{ symbol: "SFTBY" }], start: null, from_data: "usd", optional: true, expect: /SoftBank Group/i,
+    since_label: '', note: "He is its founder, chairman and CEO.",
+    photo_url: null, credit: null, photo_lookup: "Masayoshi_Son",
+  },
+  {
+    id: "tomlee", name: "Tom Lee", role: "Granny Shots US Large Cap ETF, from his firm Fundstrat",
+    symbols: [{ symbol: "GRNY" }], start: null, from_data: "fund", optional: true, expect: /Fundstrat Granny Shots/i,
+    since_label: '', note: "A short record, just over 2 years.",
+    photo_url: null, credit: null, photo_lookup: "Thomas_Lee_(analyst)",
+  },
+  {
+    id: "ives", name: "Dan Ives", role: "Dan Ives Wedbush AI Revolution ETF, the fund that carries his name",
+    symbols: [{ symbol: "IVES" }], start: null, from_data: "fund", optional: true, expect: /Dan Ives Wedbush/i,
+    since_label: '', note: null,
+    photo_url: null, credit: null,
+  },
+  {
+    id: "oleary", name: "Kevin O'Leary", role: "O'Shares U.S. Quality Dividend ETF, an index fund from the brand he chairs",
+    symbols: [{ symbol: "OUSA" }], start: null, from_data: "fund", optional: true, expect: /O'Shares U\.S\. Quality Dividend/i,
+    since_label: '', note: null,
+    photo_url: null, credit: null, photo_lookup: "Kevin_O'Leary",
+  },
   // Politicians. These are NOT any one politician's returns: each is a listed
   // fund that copies the share trades members of the US Congress disclose,
   // one fund per party. No face, no person's name.
@@ -207,6 +267,8 @@ const PEOPLE = [
 const CATEGORY = {
   buffett: 'investor', wood: 'investor', ackman: 'investor',
   icahn: 'investor', schwarzman: 'investor', saylor: 'investor',
+  einhorn: 'investor', watsa: 'investor', gabelli: 'investor', baron: 'investor', greenblatt: 'investor',
+  son: 'investor', tomlee: 'investor', ives: 'investor', oleary: 'investor',
   democrats: 'politician', republicans: 'politician',
 };
 // 'sg' marks Singapore and South-East Asia names.
@@ -250,11 +312,13 @@ async function fetchHistory(symbol) {
 }
 
 function usable(history) {
-  if (!history || history.bars.length < 500) return false;
+  if (!history || history.bars.length < 120) return false; // at least about six months of prices
   const last = history.bars.at(-1).date;
   return daysBetween(last, today()) <= 10; // still trading
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monthYear = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 const today = () => new Date().toISOString().slice(0, 10);
 const daysBetween = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000;
 const pct = (x) => Math.round(x * 10000) / 100;
@@ -436,10 +500,22 @@ async function main() {
       else notes.push(`${person.name}: no photo (${photoCache[person.id]?.none ? 'Wikipedia has no free one' : 'not looked up, or rate limited'})`);
     }
 
-    const start = 'start' in chosen.option ? chosen.option.start : person.start;
+    let start = 'start' in chosen.option ? chosen.option.start : person.start;
+    const dataFrom = chosen.history.bars[0].date;
+    const marketFrom = market.bars[0].date;
+    if (person.from_data) start = dataFrom < marketFrom ? marketFrom : dataFrom;
     const numbers = figures(chosen.history, start, market);
     let since_label = chosen.option.since_label ?? person.since_label;
+    if (person.from_data) {
+      const when = monthYear(numbers.start_date);
+      since_label =
+        dataFrom < marketFrom ? `since ${when}, where shared price data starts`
+        : person.from_data === 'listing' ? `since its listing, ${when}`
+        : person.from_data === 'usd' ? `since US dollar price data starts, ${when}`
+        : `since the fund's first price, ${when}`;
+    }
     if (daysBetween(numbers.start_date, numbers.price_date) < 730) since_label += ' (under 2 years)';
+    if (person.note) since_label += `. ${person.note}`;
     const firstBar = chosen.history.bars[0].date;
     if (start && daysBetween(start, numbers.start_date) > 5) {
       notes.push(`${person.name}: price data for ${chosen.option.symbol} starts ${firstBar}, later than the stated ${start}. Fix the label.`);

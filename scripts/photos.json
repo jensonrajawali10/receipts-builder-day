@@ -67,5 +67,41 @@
     "credit": "Benjamin Applebaum, Public domain",
     "file": "Mary_Barra,_official_portrait,_Homeland_Security_Council.jpg",
     "page": "Mary Barra: American businesswoman and executive (born 1961)"
+  },
+  "einhorn": {
+    "none": true
+  },
+  "watsa": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Prem_Watsa.jpg/330px-Prem_Watsa.jpg",
+    "credit": "செல்வா at Tamil Wikipedia, CC BY 3.0",
+    "file": "Prem_Watsa.jpg",
+    "page": "Prem Watsa: Indian-Canadian businessman (born 1950)"
+  },
+  "gabelli": {
+    "none": true
+  },
+  "baron": {
+    "none": true
+  },
+  "greenblatt": {
+    "none": true
+  },
+  "son": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Masayoshi_Son_%28P066533-522034%2C_cropped%29.jpg/330px-Masayoshi_Son_%28P066533-522034%2C_cropped%29.jpg",
+    "credit": "European Communities, 2025 / EC - Audiovisual Service, CC BY 4.0",
+    "file": "Masayoshi_Son_(P066533-522034,_cropped).jpg",
+    "page": "Masayoshi Son: Japanese entrepreneur (born 1957)"
+  },
+  "tomlee": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Consensus_2026_-_Tom_Lee_04_%28cropped%29.jpg/330px-Consensus_2026_-_Tom_Lee_04_%28cropped%29.jpg",
+    "credit": "Xuthoria, CC BY-SA 4.0",
+    "file": "Consensus_2026_-_Tom_Lee_04_(cropped).jpg",
+    "page": "Thomas Lee (analyst): American businessman"
+  },
+  "oleary": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Kevin_O%27Leary_2012-crop.jpg/330px-Kevin_O%27Leary_2012-crop.jpg",
+    "credit": "Randstad Canada, CC BY 2.0",
+    "file": "Kevin_O'Leary_2012-crop.jpg",
+    "page": "Kevin O'Leary: Canadian businessman and author (born 1954)"
   }
 }

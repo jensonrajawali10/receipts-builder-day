@@ -239,6 +239,9 @@ html:has(.sheet[open]) { overflow: hidden; }
 .means dd { display: inline; margin: 0; }
 .foot p { overflow-wrap: anywhere; }
 
+/* First-visit hint, shown once. */
+.hint { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; width: max-content; max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 24px; background: var(--ink); color: #fff; font-size: 14px; line-height: 20px; font-weight: 500; text-align: center; translate: -50% 0; box-shadow: 0 0 0 2px #fff; animation: hint-in 460ms cubic-bezier(.38, 1.21, .22, 1) backwards; }
+
 /* Waiting and trouble */
 .row.ghost { min-height: 120px; animation: ghost 1.2s ease-in-out infinite alternate; }
 .row.ghost:first-child { min-height: 188px; border-radius: 28px; margin-bottom: 6px; }
@@ -252,6 +255,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 @keyframes tape { to { transform: translateX(-50%); } }
 @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.7); opacity: .35; } }
 @keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes hint-in { from { opacity: 0; translate: -50% 28px; } }
 @keyframes rise { from { transform: translateY(100%); } }
 @keyframes dim { from { opacity: 0; } }
 @keyframes ghost { from { opacity: 1; } to { opacity: .45; } }
@@ -291,6 +295,13 @@ html:has(.sheet[open]) { overflow: hidden; }
   .qr span { display: block; font-size: 13px; line-height: 18px; color: var(--label); }
   .tape { margin-top: 28px; }
 }
+/* On a stage screen the QR code is large enough to scan from a seat. */
+@media (min-width: 1600px) {
+  .qr { gap: 22px; padding: 12px 32px 12px 12px; border-radius: 28px; }
+  .qr img { width: 176px; height: 176px; border-radius: 18px; }
+  .qr b { font-size: 32px; line-height: 38px; }
+  .qr span { font-size: 15px; line-height: 22px; }
+}
 @media (min-width: 1240px) {
   .shell { grid-template-columns: minmax(0, 1fr) 560px; column-gap: 80px; padding: 0 40px 72px; }
   .mark { width: 64px; height: 64px; }
@@ -299,7 +310,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .mark .spin, .cta svg, .tape-run, .chip.live i, .row.ghost, .sheet[open], .sheet[open]::backdrop, .sheet[open] .plot .line { animation: none; }
+  .mark .spin, .cta svg, .tape-run, .chip.live i, .row.ghost, .sheet[open], .sheet[open]::backdrop, .sheet[open] .plot .line, .hint { animation: none; }
   .vs i { transition: none; }
   .group button, .row, .cta, .cheer, .fchip, .home { transition: none; }
 }

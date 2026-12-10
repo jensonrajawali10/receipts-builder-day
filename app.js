@@ -317,6 +317,7 @@ function take(rowsFromTable) {
   }
   render();
   showState(people.size ? '' : 'The board is being filled in. It will appear here by itself.');
+  if (people.size) hintOnce();
 }
 
 async function library() {
@@ -349,7 +350,15 @@ function change(event) {
   people.set(next.id, next);
   render();
   const li = rows.get(next.id);
-  if (fresh > 0) burst(li, fresh);
+  if (fresh > 0) {
+    burst(li, fresh);
+    // someone else in the room cheered: the Room's pick tab gives a short pulse
+    const tab = $('[data-sort="cheers"]');
+    if (tab && !still() && !document.hidden) {
+      tab.animate([{ scale: '1', boxShadow: '0 0 0 0 rgb(17 17 17 / .55)' }, { scale: '1.07', boxShadow: '0 0 0 9px rgb(17 17 17 / 0)', offset: 0.5 }, { scale: '1', boxShadow: '0 0 0 9px rgb(17 17 17 / 0)' }],
+        { duration: 620, easing: SPRING });
+    }
+  }
   const moved = previous && (previous.cagr_pct !== next.cagr_pct || previous.week_pct !== next.week_pct);
   if (li && moved && !still()) {
     li.animate([{ scale: '1' }, { scale: '1.03' }, { scale: '1' }], { duration: 480, easing: SPRING });
@@ -663,6 +672,26 @@ async function start() {
     setLive('Offline', false);
     if (!people.size) showState('The board could not be reached just now.', true);
   }
+}
+
+// A hint on the first visit only: rows can be tapped and cheered.
+let hinted = false;
+function hintOnce() {
+  if (hinted) return;
+  hinted = true;
+  const box = $('[data-hint]');
+  if (!box) return;
+  let seen = false;
+  try { seen = localStorage.getItem('receipts-hint') === '1'; } catch (error) { /* private window: show it */ }
+  if (seen) return;
+  setTimeout(() => {
+    if (sheet && sheet.open) return;
+    box.hidden = false;
+    try { localStorage.setItem('receipts-hint', '1'); } catch (error) { /* not remembered */ }
+    const away = () => { box.hidden = true; document.removeEventListener('pointerdown', away, true); };
+    document.addEventListener('pointerdown', away, true);
+    setTimeout(away, 8000);
+  }, 1800);
 }
 
 // ---------- controls ----------

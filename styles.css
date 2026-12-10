@@ -155,7 +155,7 @@ button { font: inherit; color: inherit; }
 .x:hover { border-radius: 12px; }
 .x svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 .sheet-head { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; }
-.sheet-head .ph { width: 96px; height: 96px; min-height: 0; border-radius: 0; background: var(--row); clip-path: var(--scallop); }
+.sheet-head .ph { grid-area: auto; align-self: center; width: 96px; height: 96px; min-height: 0; border-radius: 0; background: var(--row); clip-path: var(--scallop); }
 .sheet-head h3 { font-size: 26px; line-height: 30px; font-weight: 650; }
 .sheet-head p { font-size: 14px; line-height: 20px; color: var(--label); }
 .sheet-head .stamp { display: inline-grid; margin: 10px 0 0 2px; }

@@ -77,7 +77,7 @@ button { font: inherit; color: inherit; }
 .track .mk { position: absolute; left: var(--mk, 0%); top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--bar); box-shadow: 0 0 0 2px var(--gap); transition: left 900ms cubic-bezier(.2, .8, .2, 1); }
 .vs { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; color: var(--label); }
 .vs i { flex: none; width: 4px; height: 14px; border-radius: 2px; background: var(--bar); }
-.vs b { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--bar); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vs b { margin-left: auto; font-size: 15px; font-weight: 700; color: var(--bar); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* The leader: a black card with the portrait cut to a scalloped edge. */
 .row.first { --hero: clamp(104px, 30vw, 148px); grid-template-columns: var(--hero) minmax(0, 1fr); grid-template-areas: "ph nm" "ph wk" "ph cg" "du du"; grid-template-rows: auto 1fr auto auto; row-gap: 10px; margin-bottom: 6px; padding: 20px 20px 18px 16px; background: var(--lead); color: var(--on-lead); border-radius: 28px; }
@@ -124,7 +124,8 @@ button { font: inherit; color: inherit; }
 .tile.mover .what { font-size: 14px; line-height: 20px; color: var(--label); }
 .who { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; }
 .who .face { width: 64px; height: 64px; font-size: 18px; }
-.who .nm { padding: 0; }
+.who .nm { grid-area: auto; padding: 0; }
+.who .wk { justify-self: end; }
 .who .nm b { font-size: 22px; line-height: 26px; }
 .who .wk { height: 40px; padding: 0 14px; border-radius: 12px; font-size: 20px; font-weight: 700; }
 
@@ -146,16 +147,20 @@ button { font: inherit; color: inherit; }
 .pick .who .face { width: 88px; height: 88px; border-radius: 0; background: #fff; color: var(--ink); font-size: 24px; clip-path: var(--scallop); }
 .pick .who .nm b { font-size: 26px; line-height: 30px; font-weight: 650; }
 .pick .who .nm > span { color: var(--on-lead-soft); }
+.pick .who .faces { margin: 0; flex-wrap: nowrap; }
+.pick .who .faces .face { width: 56px; height: 56px; border-radius: 50%; clip-path: none; font-size: 15px; box-shadow: 0 0 0 3px var(--lead); }
+.pick .who .faces .face + .face { margin-left: -22px; }
 .tally { display: flex; align-items: baseline; gap: 12px; }
 .tally b { font-size: clamp(64px, 12vw, 96px); line-height: .9; font-weight: 700; font-stretch: 80%; font-variation-settings: 'ROND' 100; font-variant-numeric: tabular-nums; }
 .tally span { font-size: 18px; line-height: 24px; font-weight: 500; color: var(--on-lead-soft); }
 .vote { min-width: 0; display: grid; align-content: start; gap: 14px; padding: 20px; border-radius: 28px; background: var(--row); }
 .hint { font-size: 15px; line-height: 22px; color: var(--label); text-wrap: pretty; }
 .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr)); gap: 6px; }
-.names button { position: relative; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 56px; padding: 0 14px 0 6px; border: 0; border-radius: 28px; background: var(--page); cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: border-radius var(--spring), background-color var(--ease), color var(--ease), transform var(--spring); }
+.names button { position: relative; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; height: 56px; padding: 0 12px 0 6px; border: 0; border-radius: 28px; background: var(--page); cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: border-radius var(--spring), background-color var(--ease), color var(--ease), transform var(--spring); }
 .names button:hover { border-radius: 18px; }
 .names button:active { border-radius: 12px; transform: scale(.96); }
-.names button .nm { padding: 0; font-size: 16px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.names button .face { width: 40px; height: 40px; }
+.names button .nm { grid-area: auto; padding: 0; font-size: 16px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .names button .ct { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 9px; border-radius: 16px; background: var(--row); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .names button[data-top="true"] { background: var(--ink); color: #fff; }
 .names button[data-top="true"] .ct { background: #fff; color: var(--ink); }
@@ -200,7 +205,11 @@ button { font: inherit; color: inherit; }
 /* Wide screens: the opening sits beside the top three and fills the first screen. */
 @media (min-width: 1000px) {
   .lp { max-width: 1280px; padding: 0 32px 72px; }
-  .top { display: grid; grid-template-columns: minmax(0, 1fr) 500px; column-gap: 56px; align-items: center; min-height: 100vh; padding: 24px 0; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) 500px; column-gap: 56px; align-items: center; min-height: 100vh; padding: 16px 0; }
+  /* the three cards must fit one screen, so the market line sits on the same row as its bar */
+  .row.first { --hero: 124px; }
+  .du { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
+  .vs b { margin-left: 2px; }
   .three, .hero { max-width: none; }
   .hero { padding: 0; }
   .mark { width: 56px; height: 56px; }
@@ -214,7 +223,7 @@ button { font: inherit; color: inherit; }
   .tile, .card, .pick, .vote, .steps li { padding: 28px; border-radius: 32px; }
   .verdict { grid-template-columns: 1.5fr 1fr; }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cheer { grid-template-columns: 400px minmax(0, 1fr); }
+  .cheer { grid-template-columns: 380px minmax(0, 1fr); }
   .sec > .cta { margin-top: 32px; }
   .fine { margin-top: 104px; font-size: 14px; line-height: 22px; }
 }

@@ -275,6 +275,10 @@ function paintCheers(order) {
   const changed = pick.dataset.key !== undefined && pick.dataset.key !== key;
   pick.dataset.key = key;
   const tally = most + (most === 1 ? ' cheer' : ' cheers');
+  // one clear pick gets the big portrait; a tie shows everyone who is level
+  $('[data-pick-face]').hidden = leaders.length > 1;
+  $('[data-pick-faces]').hidden = leaders.length < 2;
+  faces($('[data-pick-faces]'), leaders.length > 1 ? leaders.slice(0, 4) : []);
   if (!leaders.length) {
     portrait($('[data-pick-face]'), null);
     setText($('[data-pick-name]'), 'Nobody yet');
@@ -284,7 +288,6 @@ function paintCheers(order) {
     setText($('[data-pick-name]'), leaders[0].name);
     setText($('[data-pick-sub]'), (leaders[0].role ? leaders[0].role + ', ' : '') + tally);
   } else {
-    portrait($('[data-pick-face]'), leaders[0]);
     setText($('[data-pick-name]'), leaders.length === 2 ? leaders[0].name + ' and ' + leaders[1].name : 'A ' + leaders.length + '-way tie');
     setText($('[data-pick-sub]'), 'Tied on ' + tally + ' each');
   }

@@ -126,7 +126,7 @@ button { font: inherit; color: inherit; }
 .who .face { width: 64px; height: 64px; font-size: 18px; }
 .who .nm { grid-area: auto; padding: 0; }
 .who .wk { justify-self: end; }
-.who .nm b { font-size: 22px; line-height: 26px; }
+.who .nm b { font-size: 22px; line-height: 26px; overflow-wrap: break-word; }
 .who .wk { height: 40px; padding: 0 14px; border-radius: 12px; font-size: 20px; font-weight: 700; }
 
 /* 3. How to read it */
@@ -196,9 +196,12 @@ button { font: inherit; color: inherit; }
 /* Tablets and up: tiles sit side by side. */
 @media (min-width: 700px) {
   .lp { max-width: 720px; padding: 0 24px 56px; }
-  .three, .hero { max-width: 592px; }
-  .verdict { grid-template-columns: 1.4fr 1fr; }
-  .verdict .mover { grid-column: auto; }
+  .hero { max-width: 592px; }
+  /* the two counts share a row; each mover gets a full row so a long name never breaks mid-word */
+  .verdict { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .tile.beat { grid-column: span 6; }
+  .tile.lost { grid-column: span 4; }
+  .tile.mover { grid-column: 1 / -1; }
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
@@ -210,7 +213,7 @@ button { font: inherit; color: inherit; }
   .row.first { --hero: 124px; }
   .du { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
   .vs b { margin-left: 2px; }
-  .three, .hero { max-width: none; }
+  .hero { max-width: none; }
   .hero { padding: 0; }
   .mark { width: 56px; height: 56px; }
   .hero h1 { margin-top: 24px; }
@@ -221,7 +224,7 @@ button { font: inherit; color: inherit; }
   .sec { padding-top: 104px; }
   .sec > h2 { margin-bottom: 28px; }
   .tile, .card, .pick, .vote, .steps li { padding: 28px; border-radius: 32px; }
-  .verdict { grid-template-columns: 1.5fr 1fr; }
+  .tile.mover { grid-column: span 5; }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cheer { grid-template-columns: 380px minmax(0, 1fr); }
   .sec > .cta { margin-top: 32px; }

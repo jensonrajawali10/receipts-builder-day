@@ -101,6 +101,8 @@ function faces(box, group) {
     const face = document.createElement('span');
     face.className = 'face';
     face.title = person.name;
+    face.setAttribute('role', 'img');
+    face.setAttribute('aria-label', person.name);
     portrait(face, person);
     box.append(face);
   }

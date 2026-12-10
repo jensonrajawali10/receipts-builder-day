@@ -274,6 +274,18 @@ html:has(.sheet[open]) { overflow: hidden; }
   .row.market .nm b { font-size: 16px; }
 }
 
+/* Phones and tablets: the front page does the introducing now, so here the heading shrinks to a compact
+   header and the board, with its Cheer buttons, reaches the first screen. */
+@media (max-width: 999px) {
+  .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; padding: 14px 4px 16px; }
+  .home { grid-column: 1 / -1; justify-self: start; margin-bottom: 10px; }
+  .mark { width: 34px; height: 34px; }
+  .hero h1 { margin-top: 0; font-size: 44px; line-height: 1; }
+  .ask { grid-column: 1 / -1; margin-top: 6px; font-size: 18px; line-height: 24px; }
+  .lede, .cta { display: none; }
+  .tape { grid-column: 1 / -1; margin-top: 12px; }
+}
+
 /* Wide screens: the landing sits beside the board and stays put while the board scrolls. */
 @media (min-width: 1000px) {
   .shell { max-width: 1280px; display: grid; grid-template-columns: minmax(0, 1fr) 500px; column-gap: 56px; align-items: start; padding: 0 32px 72px; }

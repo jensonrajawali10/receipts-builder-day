@@ -203,6 +203,19 @@ function render() {
 
   paintTape(order);
   paintStatus(order);
+  paintCredits();
+}
+
+// Photo credits for everyone on the board, in the footer.
+function paintCredits() {
+  const box = $('[data-credits]');
+  if (!box) return;
+  const lines = [...people.values()]
+    .filter((person) => person.kind !== 'benchmark' && person.photo_url && person.credit)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((person) => person.name + ': ' + person.credit);
+  const text = lines.length ? lines.join('. ') + '.' : (people.size ? 'No photos on the board.' : '');
+  if (box.textContent !== text) box.textContent = text;
 }
 
 // The tape in the landing: everyone's week, running along.

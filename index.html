@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <div class="shell">
@@ -58,6 +58,18 @@
       <p data-state-text></p>
       <button type="button" class="retry" data-retry>Try again</button>
     </div>
+    <footer class="foot">
+      <h2 class="over">What the numbers mean</h2>
+      <dl class="means">
+        <div><dt>1 week</dt><dd>How far the share price moved over the last five trading days.</dd></div>
+        <div><dt>All-time CAGR</dt><dd>The yearly growth rate of the share price for as long as they have been in charge, or since the fund or the listing began.</dd></div>
+        <div><dt>The stamp</dt><dd>Their CAGR against the S&amp;P 500 over the very same years.</dd></div>
+      </dl>
+      <p>Price growth of the company or fund they run. Not financial advice.</p>
+      <p>Prices: Yahoo Finance, adjusted for splits and dividends.</p>
+      <h2 class="over">Photo credits</h2>
+      <p data-credits>Loading.</p>
+    </footer>
     <noscript><p class="state-plain">This board needs JavaScript to load the live numbers.</p></noscript>
   </main>
 
@@ -98,6 +110,6 @@
   </div>
 </dialog>
 <script src="config.js"></script>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>

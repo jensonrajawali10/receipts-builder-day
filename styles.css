@@ -180,6 +180,16 @@ button { font: inherit; color: inherit; }
 .done:hover { border-radius: 16px; }
 html:has(.sheet[open]) { overflow: hidden; }
 
+/* Footer: what the numbers mean, and the credits. */
+.foot { display: grid; gap: 10px; margin: 36px 4px 0; font-size: 14px; line-height: 20px; color: var(--label); }
+.foot .over { margin: 10px 0 0; }
+.foot .over:first-child { margin-top: 0; }
+.means { display: grid; gap: 8px; margin: 0; }
+.means dt { display: inline; font-weight: 700; color: var(--ink); }
+.means dt::after { content: ': '; }
+.means dd { display: inline; margin: 0; }
+.foot p { overflow-wrap: anywhere; }
+
 /* Waiting and trouble */
 .row.ghost { min-height: 120px; animation: ghost 1.2s ease-in-out infinite alternate; }
 .row.ghost:first-child { min-height: 188px; border-radius: 28px; margin-bottom: 6px; }

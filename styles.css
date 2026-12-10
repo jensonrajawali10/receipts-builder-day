@@ -29,6 +29,9 @@ button { font: inherit; color: inherit; }
 
 /* Landing */
 .hero { min-width: 0; padding: 20px 4px 22px; }
+.home { display: inline-flex; align-items: center; gap: 6px; height: 36px; margin: 0 0 14px -4px; padding: 0 14px 0 10px; border-radius: 18px; background: var(--row); color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 500; text-decoration: none; transition: border-radius var(--spring); }
+.home:hover { border-radius: 10px; }
+.home svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .mark { display: block; width: 36px; height: 36px; }
 .mark svg { display: block; width: 100%; height: 100%; }
 .mark .spin { fill: var(--ink); transform-origin: 16px 16px; animation: spin 26s linear infinite; }

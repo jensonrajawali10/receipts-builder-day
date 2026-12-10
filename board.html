@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Receipts: who actually beat the market?</title>
+<meta name="description" content="A live leaderboard of famous investors and CEOs, ranked by the real share-price growth of the company or fund they run, against the S&amp;P 500.">
+<meta property="og:title" content="Receipts: who actually beat the market?">
+<meta property="og:description" content="A live leaderboard of famous investors and CEOs, ranked by the real share-price growth of the company or fund they run, against the S&amp;P 500.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=11">
+</head>
+<body>
+<div class="shell">
+
+  <header class="hero">
+    <a class="home" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m0 0l6-6m-6 6l6 6"/></svg>Front page</a>
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32">
+        <g class="spin">
+          <circle cx="16" cy="16" r="12.4"/>
+          <circle cx="28" cy="16" r="3.4"/><circle cx="26.39" cy="22" r="3.4"/><circle cx="22" cy="26.39" r="3.4"/>
+          <circle cx="16" cy="28" r="3.4"/><circle cx="10" cy="26.39" r="3.4"/><circle cx="5.61" cy="22" r="3.4"/>
+          <circle cx="4" cy="16" r="3.4"/><circle cx="5.61" cy="10" r="3.4"/><circle cx="10" cy="5.61" r="3.4"/>
+          <circle cx="16" cy="4" r="3.4"/><circle cx="22" cy="5.61" r="3.4"/><circle cx="26.39" cy="10" r="3.4"/>
+        </g>
+        <path class="tick" d="M9 20.5l4.6-4.8 3.6 3 5.6-6.6M18.4 12h4.6v4.6"/>
+      </svg>
+    </span>
+    <h1>Receipts</h1>
+    <p class="ask">Who actually beat the market?</p>
+    <p class="lede">A live leaderboard of famous investors and CEOs, ranked by what the shares of the company or fund they run really did.</p>
+    <a class="cta" href="#board">See the board
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v14m0 0l-6-6m6 6l6-6"/></svg>
+    </a>
+    <div class="tape" aria-hidden="true"><div class="tape-run" data-tape></div></div>
+  </header>
+
+  <main class="board" id="board">
+    <h2 class="sr">The board</h2>
+    <div class="status">
+      <span class="chip live" data-live><i></i><span data-live-text>Loading</span></span>
+      <span class="chip demo" data-demo hidden>Demo data</span>
+      <span class="asof" data-asof></span>
+    </div>
+    <div class="overline"><span class="over" id="rankedby">Ranked by</span><span class="over">Tap a face for the receipt</span></div>
+    <div class="group" role="group" aria-labelledby="rankedby">
+      <button type="button" data-sort="week" aria-pressed="false">1 week</button>
+      <button type="button" data-sort="cagr" aria-pressed="true">All-time CAGR</button>
+      <button type="button" data-sort="cheers" aria-pressed="false">Room’s pick</button>
+    </div>
+    <ol class="list" data-people></ol>
+    <div class="state" data-state hidden>
+      <p data-state-text></p>
+      <button type="button" class="retry" data-retry>Try again</button>
+    </div>
+    <footer class="foot">
+      <h2 class="over">What the numbers mean</h2>
+      <dl class="means">
+        <div><dt>1 week</dt><dd>How far the share price moved over the last five trading days.</dd></div>
+        <div><dt>All-time CAGR</dt><dd>The yearly growth rate of the share price for as long as they have been in charge, or since the fund or the listing began.</dd></div>
+        <div><dt>The stamp</dt><dd>Their CAGR against the S&amp;P 500 over the very same years.</dd></div>
+      </dl>
+      <p>Price growth of the company or fund they run. Not financial advice.</p>
+      <p>Prices: Yahoo Finance, adjusted for splits and dividends.</p>
+      <h2 class="over">Photo credits</h2>
+      <p data-credits>Loading.</p>
+    </footer>
+    <noscript><p class="state-plain">This board needs JavaScript to load the live numbers.</p></noscript>
+  </main>
+
+</div>
+<dialog class="sheet" data-sheet aria-labelledby="sheet-name">
+  <div class="sheet-in">
+    <div class="sheet-top">
+      <span class="over">The receipt</span>
+      <button type="button" class="x" data-close aria-label="Close the receipt">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-head">
+      <span class="ph" data-s-photo><span class="ini" data-s="initials"></span></span>
+      <div>
+        <h3 id="sheet-name" data-s="name"></h3>
+        <p data-s="role"></p>
+        <span class="stamp" data-s-stamp hidden><span data-s="stamp1"></span><span data-s="stamp2"></span></span>
+      </div>
+    </div>
+    <div class="claim">
+      <small>Share price of <span data-s="symbol"></span>, adjusted for splits and dividends</small>
+      <p><b data-s="from"></b> on <span data-s="start"></span><br>is <b data-s="to"></b> on <span data-s="end"></span></p>
+      <span class="times" data-s="times"></span>
+    </div>
+    <p class="since" data-s="since"></p>
+    <div class="versus">
+      <div class="vs"><span data-s="who"></span><b data-s="cagr"></b><i data-s-bar="me"></i></div>
+      <div class="vs mk"><span>S&amp;P 500, same years</span><b data-s="market"></b><i data-s-bar="mk"></i></div>
+      <p class="verdict" data-s="verdict"></p>
+    </div>
+    <dl class="lines">
+      <div><dt>Symbol</dt><dd data-s="symbol"></dd></div>
+      <div><dt>Prices</dt><dd>Yahoo Finance</dd></div>
+      <div><dt>Photo</dt><dd data-s="credit"></dd></div>
+    </dl>
+    <button type="button" class="done" data-close>Close</button>
+  </div>
+</dialog>
+<script src="config.js"></script>
+<script type="module" src="app.js?v=11"></script>
+</body>
+</html>

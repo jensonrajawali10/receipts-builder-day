@@ -169,6 +169,7 @@ button { font: inherit; color: inherit; }
 .x:hover { border-radius: 12px; }
 .x svg { width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
 .sheet-head { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; }
+.sheet-head .ph .glyph svg { width: 52px; height: 52px; fill: var(--ink); }
 .sheet-head .ph { grid-area: auto; align-self: center; width: 96px; height: 96px; min-height: 0; border-radius: 0; background: var(--row); clip-path: var(--scallop); }
 .sheet-head h3 { font-size: 26px; line-height: 30px; font-weight: 650; }
 .sheet-head p { font-size: 14px; line-height: 20px; color: var(--label); }
@@ -179,6 +180,24 @@ button { font: inherit; color: inherit; }
 .claim p b { color: #fff; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; font-variation-settings: 'ROND' 100; }
 .claim .times { display: inline-flex; align-items: center; height: 32px; margin-top: 12px; padding: 0 14px; border-radius: 16px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; }
 .since { margin: 0 4px; font-size: 14px; line-height: 20px; color: var(--label); }
+/* The growth chart in the receipt: the person in black, the market in grey. */
+.chart { display: grid; gap: 6px; padding: 16px 18px 18px; border-radius: 24px; background: var(--row); }
+.chart h4, .hold h4 { font-size: 16px; line-height: 22px; font-weight: 650; }
+.chart-sub { font-size: 13px; line-height: 18px; color: var(--label); }
+.plot { margin-top: 6px; }
+.plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.plot .base { stroke: #9a9a9a; stroke-width: 1.5; stroke-dasharray: 3 5; }
+.plot .line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.plot .line.me { stroke: var(--ink); stroke-width: 3.5; }
+.plot .line.mk { stroke: #8c8c8c; stroke-width: 2.5; }
+.plot .dot.me { fill: var(--ink); }
+.plot .dot.mk { fill: #8c8c8c; }
+.sheet[open] .plot .line { animation: draw 1100ms cubic-bezier(.3, .7, .2, 1) backwards; }
+.axis { display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--label); }
+.key { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 14px; line-height: 20px; font-weight: 600; }
+.key i { flex: none; width: 18px; height: 6px; border-radius: 3px; background: var(--ink); }
+.key.mk { font-weight: 500; }
+.key.mk i { background: #8c8c8c; }
 .versus { display: grid; gap: 12px; padding: 16px 18px 18px; border-radius: 24px; background: var(--row); }
 .vs { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; align-items: baseline; }
 .vs span { font-size: 14px; line-height: 20px; font-weight: 500; }
@@ -216,6 +235,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 @keyframes nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 @keyframes tape { to { transform: translateX(-50%); } }
 @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.7); opacity: .35; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
 @keyframes rise { from { transform: translateY(100%); } }
 @keyframes dim { from { opacity: 0; } }
 @keyframes ghost { from { opacity: 1; } to { opacity: .45; } }
@@ -256,7 +276,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .mark .spin, .cta svg, .tape-run, .chip.live i, .row.ghost, .sheet[open], .sheet[open]::backdrop { animation: none; }
+  .mark .spin, .cta svg, .tape-run, .chip.live i, .row.ghost, .sheet[open], .sheet[open]::backdrop, .sheet[open] .plot .line { animation: none; }
   .vs i { transition: none; }
   .group button, .row, .cta, .cheer, .fchip, .home { transition: none; }
 }

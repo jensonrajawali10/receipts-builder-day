@@ -438,6 +438,51 @@ function money(value, currency) {
   try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: code.toUpperCase(), minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value); }
   catch (error) { return value.toFixed(2) + ' ' + code; }
 }
+// The growth of 100: [["YYYY-MM", person, market], ...]. Anything malformed is dropped, so a bad row never draws.
+function historyOf(person) {
+  let raw = person.history;
+  if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (error) { raw = null; } }
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((point) => (Array.isArray(point) ? { month: String(point[0] || ''), me: num(point[1]), market: num(point[2]) } : null))
+    .filter((point) => point && /^\d{4}-\d{2}/.test(point.month) && point.me !== null);
+}
+const monthName = (month) => {
+  const date = new Date(month.slice(0, 7) + '-01T00:00:00');
+  return Number.isNaN(date.getTime()) ? month : date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+};
+const whole = (value) => Math.round(value).toLocaleString('en-US');
+
+// One clean line chart, drawn by hand: the person in black, the market in grey.
+function paintChart(person) {
+  const box = $('[data-chart]', sheet);
+  if (!box) return;
+  const points = historyOf(person);
+  box.hidden = points.length < 3;
+  if (box.hidden) return;
+  const W = 320, H = 150, left = 4, right = 4, top = 10, bottom = 8;
+  const hasMarket = points.every((point) => point.market !== null);
+  const values = points.flatMap((point) => (hasMarket ? [point.me, point.market] : [point.me])).concat(100);
+  const low = Math.min(...values), high = Math.max(...values);
+  const span = high - low || 1;
+  const x = (index) => left + (index / (points.length - 1)) * (W - left - right);
+  const y = (value) => top + (1 - (value - low) / span) * (H - top - bottom);
+  const path = (key) => points.map((point, index) => (index ? 'L' : 'M') + x(index).toFixed(1) + ' ' + y(point[key]).toFixed(1)).join(' ');
+  const last = points[points.length - 1];
+  const end = points.length - 1;
+  $('[data-chart-svg]', box).innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Line chart: growth of 100 over time">'
+    + '<line class="base" x1="' + left + '" x2="' + (W - right) + '" y1="' + y(100).toFixed(1) + '" y2="' + y(100).toFixed(1) + '"/>'
+    + (hasMarket ? '<path class="line mk" pathLength="1" d="' + path('market') + '"/><circle class="dot mk" r="4" cx="' + x(end).toFixed(1) + '" cy="' + y(last.market).toFixed(1) + '"/>' : '')
+    + '<path class="line me" pathLength="1" d="' + path('me') + '"/><circle class="dot me" r="5" cx="' + x(end).toFixed(1) + '" cy="' + y(last.me).toFixed(1) + '"/>'
+    + '</svg>';
+  const put = (name, text) => { const node = $('[data-chart-' + name + ']', box); if (node) node.textContent = text; };
+  put('from', monthName(points[0].month));
+  put('to', monthName(last.month));
+  put('me', person.name + ': 100 became ' + whole(last.me));
+  put('mk', hasMarket ? 'The S&P 500: 100 became ' + whole(last.market) : '');
+  $('[data-chart-mk]', box).parentElement.hidden = !hasMarket;
+}
+
 function openSheet(id) {
   const person = people.get(id);
   if (!person || person.kind === 'benchmark' || !sheet || typeof sheet.showModal !== 'function') return;
@@ -445,6 +490,9 @@ function openSheet(id) {
   put('name', person.name || '');
   put('role', person.role || '');
   put('initials', initials(person.name));
+  const fundRow = isFund(person);
+  $('[data-s-photo] .ini', sheet).hidden = fundRow;
+  $('[data-s-photo] .glyph', sheet).hidden = !fundRow;
   put('symbol', person.symbol || '');
   put('from', money(person.start_price, person.currency));
   put('start', day(person.start_date));
@@ -477,9 +525,11 @@ function openSheet(id) {
   me.style.width = market.style.width = '0';
   setTimeout(() => { me.style.width = width(person.cagr_pct); market.style.width = width(person.market_cagr_pct); }, 60);
 
+  paintChart(person);
+
   const frame = $('[data-s-photo]', sheet);
   for (const old of frame.querySelectorAll('img')) old.remove();
-  if (person.photo_url) {
+  if (person.photo_url && !fundRow) {
     const img = new Image();
     img.alt = '';
     img.onerror = () => img.remove();

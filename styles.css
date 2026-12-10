@@ -240,7 +240,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 .foot p { overflow-wrap: anywhere; }
 
 /* First-visit hint, shown once. */
-.hint { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; width: max-content; max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 24px; background: var(--ink); color: #fff; font-size: 14px; line-height: 20px; font-weight: 500; text-align: center; translate: -50% 0; box-shadow: 0 0 0 2px #fff; animation: hint-in 460ms cubic-bezier(.38, 1.21, .22, 1) backwards; }
+.hint { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; width: max-content; max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 24px; background: var(--ink); color: #fff; font-size: 14px; line-height: 20px; font-weight: 500; text-align: center; text-wrap: balance; translate: -50% 0; box-shadow: 0 0 0 2px #fff; animation: hint-in 460ms cubic-bezier(.38, 1.21, .22, 1) backwards; }
 
 /* Waiting and trouble */
 .row.ghost { min-height: 120px; animation: ghost 1.2s ease-in-out infinite alternate; }

@@ -486,14 +486,15 @@ function paintChart(person) {
 // ---------- holdings: only for people who have rows in public.holdings ----------
 const holdingsSeen = new Map(); // person id -> { at, rows }
 let hold = { id: null, sets: null, period: 'current' };
+let holdingsQuietUntil = 0; // after a failed lookup, wait a minute before asking again
 
 async function loadHoldings(id) {
-  if (DEMO || !db) return [];
+  if (DEMO || !db || Date.now() < holdingsQuietUntil) return [];
   const seen = holdingsSeen.get(id);
   if (seen && Date.now() - seen.at < 5 * 60 * 1000) return seen.rows;
   try {
     const { data, error } = await db.from('holdings').select('*').eq('person_id', id).order('rank', { ascending: true });
-    if (error) return []; // the table is not there yet, or not readable: show nothing
+    if (error) { holdingsQuietUntil = Date.now() + 60000; return []; } // the table is not there yet, or not readable: show nothing
     holdingsSeen.set(id, { at: Date.now(), rows: data || [] });
     return data || [];
   } catch (error) { return []; }
@@ -693,7 +694,12 @@ document.addEventListener('click', (event) => {
 });
 
 // for checking the live behaviour from the console: __receipts.change({ eventType: 'UPDATE', new: { ...row } })
-window.__receipts = { change, people };
+window.__receipts = {
+  change,
+  people,
+  // draw the holdings section of the open receipt from rows you pass in (nothing is saved)
+  holdings(rows) { hold.sets = { current: holdingSet(rows, 'current'), past: holdingSet(rows, 'past') }; hold.period = 'current'; paintHoldings(); },
+};
 
 // when the tab comes back to the front, make sure the numbers are current
 document.addEventListener('visibilitychange', () => {

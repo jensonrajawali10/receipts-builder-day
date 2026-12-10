@@ -239,7 +239,7 @@ async function start() {
   }
   if (DEMO) {
     $('[data-demo]').hidden = false;
-    setLive('Preview', false);
+    $('[data-live]').hidden = true;
     take(fixture());
     return;
   }

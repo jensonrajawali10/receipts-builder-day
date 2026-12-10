@@ -31,6 +31,9 @@ button { font: inherit; color: inherit; }
 .hero { min-width: 0; padding: 20px 4px 22px; }
 .home { display: inline-flex; align-items: center; gap: 6px; height: 36px; margin: 0 0 14px -4px; padding: 0 14px 0 10px; border-radius: 18px; background: var(--row); color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 500; text-decoration: none; transition: border-radius var(--spring); }
 .home:hover { border-radius: 10px; }
+.home.plain { padding: 0 14px; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px -4px; }
+.nav .home { margin: 0; }
 .home svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .mark { display: block; width: 36px; height: 36px; }
 .mark svg { display: block; width: 100%; height: 100%; }
@@ -290,7 +293,7 @@ html:has(.sheet[open]) { overflow: hidden; }
    header and the board, with its Cheer buttons, reaches the first screen. */
 @media (max-width: 999px) {
   .hero { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; padding: 14px 4px 16px; }
-  .home { grid-column: 1 / -1; justify-self: start; margin-bottom: 10px; }
+  .nav { grid-column: 1 / -1; justify-self: start; margin-bottom: 10px; }
   .mark { width: 34px; height: 34px; }
   .hero h1 { margin-top: 0; font-size: 44px; line-height: 1; }
   .ask { grid-column: 1 / -1; margin-top: 6px; font-size: 18px; line-height: 24px; }

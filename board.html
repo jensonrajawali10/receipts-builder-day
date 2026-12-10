@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <div class="shell">
@@ -47,6 +47,13 @@
       <span class="chip live" data-live><i></i><span data-live-text>Loading</span></span>
       <span class="chip demo" data-demo hidden>Demo data</span>
       <span class="asof" data-asof></span>
+    </div>
+    <div class="filters" data-filters role="group" aria-label="Show a group" hidden>
+      <button type="button" class="fchip" data-group="all" aria-pressed="true">All <b></b></button>
+      <button type="button" class="fchip" data-group="ceo" aria-pressed="false">CEOs <b></b></button>
+      <button type="button" class="fchip" data-group="investor" aria-pressed="false">Investors <b></b></button>
+      <button type="button" class="fchip" data-group="politician" aria-pressed="false">Politicians <b></b></button>
+      <button type="button" class="fchip" data-group="sg" aria-pressed="false">Singapore <b></b></button>
     </div>
     <div class="overline"><span class="over" id="rankedby">Ranked by</span><span class="over">Tap a face for the receipt</span></div>
     <div class="group" role="group" aria-labelledby="rankedby">
@@ -111,6 +118,6 @@
   </div>
 </dialog>
 <script src="config.js"></script>
-<script type="module" src="app.js?v=11"></script>
+<script type="module" src="app.js?v=12"></script>
 </body>
 </html>

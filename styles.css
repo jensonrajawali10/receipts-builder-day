@@ -61,6 +61,14 @@ button { font: inherit; color: inherit; }
 .overline { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .over { display: block; margin: 0 4px 8px; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .5px; color: var(--label); }
 
+/* Group chips: All, CEOs, Investors, Politicians, Singapore. Only groups that have rows are shown. */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.fchip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--row); color: var(--ink); font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: border-radius var(--spring), background-color var(--ease), color var(--ease); }
+.fchip b { font-size: 12px; font-weight: 600; color: var(--label); font-variant-numeric: tabular-nums; }
+.fchip:hover { background: var(--row-deep); }
+.fchip[aria-pressed="true"] { border-radius: 18px; background: var(--ink); color: #fff; }
+.fchip[aria-pressed="true"] b { color: var(--on-lead-soft); }
+
 /* Connected button group: the chosen one goes fully round and black. */
 .group { display: flex; gap: 2px; margin-bottom: 16px; }
 .group button { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 12px; border: 0; border-radius: 8px; cursor: pointer; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; color: var(--label); background: var(--row); transition: border-radius var(--spring), background-color var(--ease), color var(--ease); }
@@ -78,6 +86,9 @@ button { font: inherit; color: inherit; }
 .row.run-end { border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
 .ph { grid-area: ph; position: relative; align-self: stretch; min-height: 96px; display: grid; place-items: center; overflow: hidden; border-radius: 16px; background: var(--row-deep); }
 .ph .ini { font-size: 24px; font-weight: 600; color: var(--label); font-variation-settings: 'ROND' 100; }
+.ph .glyph { display: grid; place-items: center; }
+.ph .glyph svg { width: 46px; height: 46px; fill: var(--label); }
+.row.first .ph .glyph svg { width: 58px; height: 58px; fill: var(--ink); }
 .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .rk { position: absolute; left: 6px; top: 6px; z-index: 1; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 12px; line-height: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .nm { grid-area: nm; min-width: 0; padding-top: 2px; }
@@ -247,5 +258,5 @@ html:has(.sheet[open]) { overflow: hidden; }
   html { scroll-behavior: auto; }
   .mark .spin, .cta svg, .tape-run, .chip.live i, .row.ghost, .sheet[open], .sheet[open]::backdrop { animation: none; }
   .vs i { transition: none; }
-  .group button, .row, .cta, .cheer { transition: none; }
+  .group button, .row, .cta, .cheer, .fchip, .home { transition: none; }
 }

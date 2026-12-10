@@ -13,11 +13,25 @@ const list = $('[data-people]');
 const people = new Map(); // id -> row from the table
 const rows = new Map(); // id -> <li>
 let sortBy = 'cagr';
+let group = 'all'; // which group the board shows: all, ceo, investor, politician or sg
 let firstPaint = true;
 let db = null;
 
 // ---------- fixture (demo mode only): placeholder names, placeholder numbers ----------
 function fixture() {
+  const groups = ['ceo', 'investor', 'ceo', 'investor', 'ceo', 'politician'];
+  return fixtureBase().map((row, index) => {
+    if (row.kind === 'benchmark') return row;
+    const history = [];
+    for (let step = 0; step <= 36; step += 1) {
+      const years = (step / 36) * 16.9;
+      const month = new Date(Date.UTC(2010, Math.round(years * 12), 1)).toISOString().slice(0, 7);
+      history.push([month, +(100 * Math.pow(1 + row.cagr_pct / 100, years)).toFixed(1), +(100 * Math.pow(1.105, years)).toFixed(1)]);
+    }
+    return { ...row, category: groups[index % groups.length], region: index === 3 ? 'sg' : null, history };
+  });
+}
+function fixtureBase() {
   const sample = (letter, cagr, week, cheers) => ({
     id: 'sample-' + letter.toLowerCase(), kind: 'person', name: 'Sample ' + letter, role: 'Placeholder, not a real person',
     symbol: 'DEMO' + letter, photo_url: null, credit: null, since_label: 'since a made-up start, Jan 2010',
@@ -78,10 +92,35 @@ const SORTS = {
   week: (person) => person.week_pct,
   cheers: (person) => person.cheers,
 };
+// Groups: the market line stays in every group.
+function inGroup(person, which = group) {
+  if (which === 'all') return true;
+  return which === 'sg' ? person.region === 'sg' : person.category === which;
+}
+// The two "politician" rows are funds that copy trades disclosed in the US Congress, not people.
+const isFund = (person) => person.category === 'politician';
+
+function paintFilters() {
+  const box = $('[data-filters]');
+  if (!box) return;
+  const folk = [...people.values()].filter((person) => person.kind !== 'benchmark');
+  let groupsWithRows = 0;
+  for (const chip of box.querySelectorAll('[data-group]')) {
+    const key = chip.dataset.group;
+    const count = folk.filter((person) => inGroup(person, key)).length;
+    chip.hidden = key !== 'all' && count === 0;
+    if (key !== 'all' && count) groupsWithRows += 1;
+    chip.setAttribute('aria-pressed', String(key === group));
+    const badge = $('b', chip);
+    if (badge) badge.textContent = String(count);
+  }
+  box.hidden = groupsWithRows === 0; // no group data yet: no chips
+}
+
 function ordered() {
   const key = SORTS[sortBy] || SORTS.cagr;
   // the market line has no place in the room's pick: nobody cheers for an index
-  const pool = [...people.values()].filter((person) => sortBy !== 'cheers' || person.kind !== 'benchmark');
+  const pool = [...people.values()].filter((person) => (person.kind === 'benchmark' ? sortBy !== 'cheers' : inGroup(person)));
   const tie = (person) => (person.cagr_pct === null ? -Infinity : person.cagr_pct);
   return pool.sort((a, b) => {
     const left = key(a), right = key(b);
@@ -91,6 +130,9 @@ function ordered() {
     return right - left || tie(b) - tie(a) || a.name.localeCompare(b.name);
   });
 }
+
+// a neutral mark for rows that are funds, so they never look like a person
+const FUND_MARK = '<span class="glyph" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.6 12 4l9 5.6V11H3zM5 12.6h2.6v5.8H5zm5.7 0h2.6v5.8h-2.6zm5.7 0H19v5.8h-2.6zM3 19.8h18v1.7H3z"/></svg></span>';
 
 function makeRow(person) {
   const li = document.createElement('li');
@@ -102,7 +144,7 @@ function makeRow(person) {
     li.classList.add('market');
     li.innerHTML = '<span class="nm"><b data-b="name"></b><span>The market line</span></span>' + numbers;
   } else {
-    li.innerHTML = '<span class="rk" data-b="rank"></span><span class="ph"><span class="ini" data-b="initials"></span></span>'
+    li.innerHTML = '<span class="rk" data-b="rank"></span><span class="ph"><span class="ini" data-b="initials"></span>' + FUND_MARK + '</span>'
       + '<span class="nm"><button type="button" class="who" data-open><b data-b="name"></b></button><span data-b="role"></span></span>' + numbers
       + '<span class="stamp" data-stamp hidden><span data-b="stamp1"></span><span data-b="stamp2"></span></span>'
       + '<button type="button" class="cheer" data-cheer><span>Cheer</span><b data-b="cheers">0</b></button>';
@@ -121,6 +163,10 @@ function fillRow(li, person, rank) {
   set('role', person.role || '');
   set('rank', String(rank));
   set('initials', initials(person.name));
+  const fund = isFund(person);
+  li.classList.toggle('fund', fund);
+  $('.ph .ini', li).hidden = fund;
+  $('.ph .glyph', li).hidden = !fund;
 
   // the stamp: their yearly growth against the S&P 500 over the same years
   const stamp = $('[data-stamp]', li);
@@ -141,7 +187,7 @@ function fillRow(li, person, rank) {
   $('[data-open]', li).setAttribute('aria-label', person.name + ': open the receipt');
   const frame = $('.ph', li);
   const shown = $('img', frame);
-  if (person.photo_url && (!shown || shown.dataset.src !== person.photo_url)) {
+  if (person.photo_url && !fund && (!shown || shown.dataset.src !== person.photo_url)) {
     if (shown) shown.remove();
     const img = new Image();
     img.alt = '';
@@ -150,10 +196,12 @@ function fillRow(li, person, rank) {
     img.onerror = () => img.remove(); // falls back to the initials underneath
     img.src = person.photo_url;
     frame.append(img);
-  } else if (!person.photo_url && shown) shown.remove();
+  } else if ((!person.photo_url || fund) && shown) shown.remove();
 }
 
 function render() {
+  // a group that has lost all its rows falls back to everyone
+  if (group !== 'all' && ![...people.values()].some((person) => person.kind !== 'benchmark' && inGroup(person))) group = 'all';
   const order = ordered();
   const before = new Map([...list.children].map((li) => [li.dataset.id, li.getBoundingClientRect().top]));
   for (const ghost of list.querySelectorAll('.ghost')) ghost.remove();
@@ -204,6 +252,7 @@ function render() {
   paintTape(order);
   paintStatus(order);
   paintCredits();
+  paintFilters();
 }
 
 // Photo credits for everyone on the board, in the footer.
@@ -505,6 +554,8 @@ async function start() {
 document.addEventListener('click', (event) => {
   const clap = event.target.closest('[data-cheer]');
   if (clap) { cheer(clap.closest('.row').dataset.id); return; }
+  const pick = event.target.closest('[data-group]');
+  if (pick) { group = pick.dataset.group; render(); return; }
   const who = event.target.closest('[data-open]');
   if (who) { openSheet(who.closest('.row').dataset.id); return; }
   const sort = event.target.closest('[data-sort]');

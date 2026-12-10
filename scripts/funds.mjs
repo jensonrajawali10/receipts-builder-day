@@ -3,6 +3,8 @@
 //   node scripts/funds.mjs           fetch, print a summary, write supabase/funds_seed.sql
 //   node scripts/funds.mjs --push    also load the fund rows and their holdings live
 //   node scripts/funds.mjs --check   only count what is live now (no SEC requests)
+//   node scripts/funds.mjs --saved [--push]   no SEC requests: show (and with --push load)
+//                                    the rows already saved in supabase/funds_seed.sql
 //
 // Node 24, no dependencies. Same reading rules as scripts/holdings.mjs:
 // 'current' is the latest 13F-HR filing, 'past' the one before it; top 10 long
@@ -26,6 +28,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'supabase', 'funds_seed.sql');
 const PUSH = process.argv.includes('--push');
 const CHECK = process.argv.includes('--check');
+const SAVED = process.argv.includes('--saved'); // no SEC requests: use the rows already in supabase/funds_seed.sql
 const SEC_UA = 'ReceiptsBuilderDay/1.0 (hackathon demo)';
 const TOP = 10;
 const FRESH_QUARTERS = ['2026-09-30', '2026-06-30']; // a fund whose latest filing is older is left out
@@ -93,13 +96,10 @@ async function readFiling(cik, accession) {
   const byIssuer = new Map();
   let total = 0;
   let options = 0;
-  const prices = []; // value per share of each plain share line, to spot a filing written in thousands
   for (const block of blocks) {
     const value = Number(tag(block, 'value'));
     const issuer = unescapeXml(tag(block, 'nameOfIssuer') ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
     if (!issuer || !Number.isFinite(value)) continue;
-    const shares = Number(tag(block, 'sshPrnamt'));
-    if (tag(block, 'sshPrnamtType') === 'SH' && shares > 0 && value > 0) prices.push(value / shares);
     total += value;
     if (tag(block, 'putCall')) {
       options += value; // options count towards the total but are not listed as positions
@@ -109,19 +109,12 @@ async function readFiling(cik, accession) {
   }
   if (!byIssuer.size || total <= 0) throw new Error(`Could not read any positions from ${folder}/${tables[0].name}`);
   // Since 2023 the SEC wants whole dollars, but a few filers still write thousands.
-  // The tell: the typical value per share comes out under $1. Weights are the same
-  // either way; only the dollar values need the factor.
-  prices.sort((a, b) => a - b);
-  const median = prices.length ? prices[Math.floor(prices.length / 2)] : null;
-  const unit = median != null && median < 1 ? 1000 : 1;
-  total *= unit;
-  options *= unit;
-  // Only managers with $100m or more must file a 13F, so a smaller (or absurd) total means the unit is still wrong.
-  if (total < 1e8 || total > 1e12) throw new Error(`filing total of $${Math.round(total).toLocaleString('en-US')} is not believable (${folder})`);
-  const positions = [...byIssuer]
-    .map(([name, value]) => ({ name: titleCase(name), value: value * unit }))
-    .sort((a, b) => b.value - a.value);
-  return { positions, total, options, unit, median, url: `${folder}/${accession}-index.htm` };
+  // Only managers with $100m or more must file a 13F, so a smaller total means the
+  // unit is not dollars. Weights are a ratio inside one filing and are right either
+  // way; the dollar values of such a filing are left empty rather than guessed.
+  const dollars = total >= 1e8 && total <= 1e12;
+  const positions = [...byIssuer].map(([name, value]) => ({ name: titleCase(name), value })).sort((a, b) => b.value - a.value);
+  return { positions, total, options, dollars, url: `${folder}/${accession}-index.htm` };
 }
 
 async function holdingsFor(fund) {
@@ -154,16 +147,14 @@ async function holdingsFor(fund) {
         rank: i + 1,
         name: p.name,
         weight_pct: Math.round((p.value / filing.total) * 10000) / 100,
-        value_usd: Math.round(p.value),
+        value_usd: filing.dollars ? Math.round(p.value) : null,
         source: `SEC Form 13F, as of ${human(pick.reportDate)}, filed with the SEC up to 45 days later`,
         source_url: filing.url,
       });
     });
     summary[`${period} as of`] = pick.reportDate;
-    summary[`${period} $bn`] = Math.round(filing.total / 1e7) / 100;
+    summary[`${period} $bn`] = filing.dollars ? Math.round(filing.total / 1e7) / 100 : 'unit unclear, left empty';
     summary[`${period} options %`] = Math.round((filing.options / filing.total) * 1000) / 10;
-    summary[`${period} unit`] = filing.unit === 1000 ? 'thousands, x1000' : 'dollars';
-    summary[`${period} $/share`] = filing.median == null ? null : Math.round(filing.median * 100) / 100;
     if (n === 0) {
       summary.positions = filing.positions.length;
       summary['top 3 (current)'] = rows
@@ -253,16 +244,7 @@ async function main() {
     }
   }
 
-  // People rows: funds only, never an existing person. Every number stays empty.
-  const people = kept
-    .filter((f) => !f.holdingsOnly)
-    .map((f) => ({
-      id: f.id, kind: 'person', name: f.name, role: f.role, symbol: null, photo_url: null, credit: null,
-      since_label: f.since_label ?? PLAIN,
-      start_date: null, start_price: null, last_price: null, currency: null,
-      week_pct: null, cagr_pct: null, market_cagr_pct: null, price_date: null,
-      category: 'fund', region: f.region ?? null, history: null,
-    }));
+  const people = peopleRows(kept);
 
   const groups = [];
   for (const fund of kept) {
@@ -275,7 +257,8 @@ async function main() {
     `-- Receipts funds data. Written by scripts/funds.mjs, do not edit by hand.\n` +
     `-- Source: SEC Form 13F filings (US-listed long positions at each quarter end,\n` +
     `-- filed up to 45 days later). Run after holdings.sql. Safe to run again.\n` +
-    `-- Fund rows carry no performance figures on purpose, and cheers are never touched.\n\n` +
+    `-- Fund rows carry no performance figures on purpose, and cheers are never touched.\n` +
+    `-- value_usd is null where a filing is not written in whole dollars (weights are unaffected).\n\n` +
     `insert into public.people as p\n  (id, kind, name, role, since_label, category, region, updated_at)\nvalues\n` +
     people.map((p) => `  (${[p.id, p.kind, p.name, p.role, p.since_label, p.category, p.region].map(sql).join(', ')}, now())`).join(',\n') +
     `\non conflict (id) do update set\n  name = excluded.name, role = excluded.role, since_label = excluded.since_label,\n` +
@@ -293,7 +276,55 @@ async function main() {
     console.log('Nothing was sent to the live database. Use --push for that.');
     return;
   }
+  await pushLive(people, kept);
+}
 
+// No SEC requests: work from the rows already written to supabase/funds_seed.sql.
+async function mainSaved() {
+  const text = readFileSync(OUT, 'utf8');
+  const lines = [...text.matchAll(/^  \('([a-z0-9-]+)', '(current|past)', date '(\d{4}-\d{2}-\d{2})', (\d+), '((?:[^']|'')*)', ([\d.]+), (\d+|null), /gm)];
+  const ids = [...new Set(lines.map((m) => m[1]))];
+  const strangers = ids.filter((id) => !FUNDS.some((f) => f.id === id));
+  if (!ids.length || strangers.length) throw new Error(`supabase/funds_seed.sql does not look right (${strangers.join(', ') || 'no rows'}). Nothing pushed.`);
+  const kept = FUNDS.filter((f) => ids.includes(f.id));
+  const people = peopleRows(kept);
+  console.table(
+    kept.map((f) => {
+      const mine = lines.filter((m) => m[1] === f.id);
+      const top = mine.filter((m) => m[2] === 'current').slice(0, 3);
+      return {
+        fund: f.id,
+        'people row': f.holdingsOnly ? 'existing, not touched' : `${f.name} (fund${f.region ? ', ' + f.region : ''})`,
+        current: mine.filter((m) => m[2] === 'current').length,
+        past: mine.filter((m) => m[2] === 'past').length,
+        'as of': [...new Set(mine.map((m) => m[3]))].join(', '),
+        'dollar values': mine.every((m) => m[7] === 'null') ? 'empty' : 'yes',
+        'top 3 (current)': top.map((m) => `${m[5].replace(/''/g, "'")} ${m[6]}%`).join(' | '),
+      };
+    }),
+  );
+  console.log(`Saved file: ${people.length} fund rows and ${lines.length} holdings rows. No SEC request was made.`);
+  if (!PUSH) {
+    console.log('Nothing was sent to the live database. Use --push --saved for that.');
+    return;
+  }
+  await pushLive(people, kept);
+}
+
+// People rows: funds only, never an existing person. Every number stays empty.
+function peopleRows(kept) {
+  return kept
+    .filter((f) => !f.holdingsOnly)
+    .map((f) => ({
+      id: f.id, kind: 'person', name: f.name, role: f.role, symbol: null, photo_url: null, credit: null,
+      since_label: f.since_label ?? PLAIN,
+      start_date: null, start_price: null, last_price: null, currency: null,
+      week_pct: null, cagr_pct: null, market_cagr_pct: null, price_date: null,
+      category: 'fund', region: f.region ?? null, history: null,
+    }));
+}
+
+async function pushLive(people, kept) {
   // Never overwrite a row that is not a fund (an id clash with a person would wipe their numbers).
   const ids = people.map((p) => `"${p.id}"`).join(',');
   const clash = (await readLive(`people?select=id,category&id=in.(${ids})`)).filter((p) => p.category !== 'fund');
@@ -311,7 +342,7 @@ async function main() {
   await liveCounts();
 }
 
-main().catch((err) => {
+(SAVED ? mainSaved : main)().catch((err) => {
   console.error(err.message);
   process.exit(err.blocked ? 3 : 1);
 });

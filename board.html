@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,ROND@6..144,25..151,1..1000,0..100&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
 <div class="shell">
@@ -55,9 +55,10 @@
       <button type="button" class="fchip" data-group="investor" aria-pressed="false">Investors <b></b></button>
       <button type="button" class="fchip" data-group="politician" aria-pressed="false">Politicians <b></b></button>
       <button type="button" class="fchip" data-group="sg" aria-pressed="false">Singapore <b></b></button>
+      <button type="button" class="fchip" data-group="fund" aria-pressed="false" hidden>Funds <b></b></button>
     </div>
-    <div class="overline"><span class="over" id="rankedby">Ranked by</span><span class="over">Tap a face for the receipt</span></div>
-    <div class="group" role="group" aria-labelledby="rankedby">
+    <div class="overline"><span class="over" id="rankedby" data-sortbar>Ranked by</span><span class="over">Tap a face for the receipt</span></div>
+    <div class="group" role="group" aria-labelledby="rankedby" data-sortbar>
       <button type="button" data-sort="week" aria-pressed="false">1 week</button>
       <button type="button" data-sort="cagr" aria-pressed="true">All-time CAGR</button>
       <button type="button" data-sort="cheers" aria-pressed="false">Room’s pick</button>
@@ -87,7 +88,7 @@
 <dialog class="sheet" data-sheet aria-labelledby="sheet-name">
   <div class="sheet-in">
     <div class="sheet-top">
-      <span class="over">The receipt</span>
+      <span class="over" data-s="kicker">The receipt</span>
       <button type="button" class="x" data-close aria-label="Close the receipt">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -134,6 +135,6 @@
   </div>
 </dialog>
 <script src="config.js"></script>
-<script type="module" src="app.js?v=19"></script>
+<script type="module" src="app.js?v=20"></script>
 </body>
 </html>

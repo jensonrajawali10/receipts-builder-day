@@ -267,7 +267,8 @@ async function refresh() {
   const { data, error } = await db.from('people').select('*');
   if (error) throw error;
   people.clear();
-  for (const raw of data || []) people.set(String(raw.id), clean(raw));
+  // holdings-only funds have no price: the front page never shows or counts them
+  for (const raw of data || []) if (raw.category !== 'fund') people.set(String(raw.id), clean(raw));
   render();
   showState(people.size ? '' : 'The board is being filled in. It will appear here by itself.');
 }
@@ -279,7 +280,7 @@ function listen() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'people' }, (change) => {
       if (change.eventType === 'DELETE') {
         if (change.old && change.old.id !== undefined) people.delete(String(change.old.id));
-      } else if (change.new && change.new.id !== undefined) {
+      } else if (change.new && change.new.id !== undefined && change.new.category !== 'fund') {
         people.set(String(change.new.id), clean(change.new));
       }
       renderSoon();

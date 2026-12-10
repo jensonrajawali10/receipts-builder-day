@@ -106,6 +106,18 @@ button { font: inherit; color: inherit; }
 /* The CAGR is set narrower and rounder (the typeface's width and roundness axes) so a big number fits. */
 .cg { display: block; margin-bottom: -3px; font-size: 38px; line-height: 1; font-weight: 700; font-stretch: 80%; font-variation-settings: 'ROND' 100; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* Funds that only disclose holdings have no price: no week chip, growth figure, stamp or rank.
+   Their row previews the top three holdings instead. */
+.row.book { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "ph nm" "ph t3" "ph ch"; }
+.row.book .rk, .row.book .wkbox, .row.book .cgbox, .row.book .stamp { display: none; }
+.t3box { grid-area: t3; display: grid; gap: 2px; min-width: 0; }
+.t3box small { font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .5px; color: var(--label); }
+.top3 { list-style: none; display: grid; gap: 2px; margin: 0; padding: 0; }
+.top3 li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; line-height: 20px; }
+.top3 span { min-width: 0; overflow-wrap: anywhere; }
+.top3 b { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sheet.book .claim, .sheet.book .versus, .sheet.book .chart, .sheet.book .lines { display: none; }
+
 /* The stamp: did they beat the S&P 500 over the same years? Pressed on at a slight angle, like a rubber stamp. */
 .stamp { grid-area: st; align-self: center; justify-self: start; display: grid; margin: 4px 0 2px 2px; padding: 4px 8px 3px; border: 2px solid var(--ink); border-radius: 7px; font-size: 10px; line-height: 12px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; white-space: nowrap; rotate: -4deg; }
 .stamp[data-verdict="beat"] { background: var(--ink); color: #fff; }

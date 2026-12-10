@@ -20,7 +20,7 @@ let db = null;
 // ---------- fixture (demo mode only): placeholder names, placeholder numbers ----------
 function fixture() {
   const groups = ['ceo', 'investor', 'ceo', 'investor', 'ceo', 'politician'];
-  return fixtureBase().map((row, index) => {
+  return fixtureFunds().concat(fixtureBase().map((row, index) => {
     if (row.kind === 'benchmark') return row;
     const history = [];
     for (let step = 0; step <= 36; step += 1) {
@@ -29,7 +29,28 @@ function fixture() {
       history.push([month, +(100 * Math.pow(1 + row.cagr_pct / 100, years)).toFixed(1), +(100 * Math.pow(1.105, years)).toFixed(1)]);
     }
     return { ...row, category: groups[index % groups.length], region: index === 3 ? 'sg' : null, history };
+  }));
+}
+// placeholder funds for demo mode: no prices at all, holdings only
+function fixtureFunds() {
+  const fund = (letter, cheers, region) => ({
+    id: 'sample-fund-' + letter.toLowerCase(), kind: 'person', category: 'fund', region, name: 'Sample Fund ' + letter,
+    role: 'founded by a placeholder, not a real fund', symbol: null, photo_url: null, credit: null,
+    since_label: 'Holdings only. This fund has no listed share to price.', start_date: null, start_price: null, last_price: null,
+    currency: null, week_pct: null, cagr_pct: null, market_cagr_pct: null, history: null, cheers, price_date: null, updated_at: '2026-12-10T00:00:00Z',
   });
+  return [fund('A', 2, 'sg'), fund('B', 0, null), fund('C', 4, null)];
+}
+function fixtureHoldings(id) {
+  if (!String(id).startsWith('sample-fund-')) return [];
+  const out = [];
+  for (const [period, asOf] of [['current', '2026-09-30'], ['past', '2026-06-30']]) {
+    for (let rank = 1; rank <= 10; rank += 1) {
+      out.push({ person_id: id, period, as_of: asOf, rank, name: 'Placeholder holding ' + rank + (period === 'past' ? ' (past)' : ''),
+        weight_pct: +(30 / rank).toFixed(1), value_usd: null, source: 'Demo data, not a real filing', source_url: null });
+    }
+  }
+  return out;
 }
 function fixtureBase() {
   const sample = (letter, cagr, week, cheers) => ({
@@ -93,12 +114,19 @@ const SORTS = {
   cheers: (person) => person.cheers,
 };
 // Groups: the market line stays in every group.
+// Holdings-only funds (category 'fund') have no listed share, so no price, week, growth, stamp or rank.
+// They show only under Funds, and under Singapore when they are based there.
+const holdingsOnly = (person) => person.category === 'fund';
+// a row with no numbers at all is never ranked or made the leader
+const unranked = (person) => holdingsOnly(person) || (person.cagr_pct === null && person.week_pct === null);
 function inGroup(person, which = group) {
+  if (holdingsOnly(person)) return which === 'fund' || (which === 'sg' && person.region === 'sg');
   if (which === 'all') return true;
   return which === 'sg' ? person.region === 'sg' : person.category === which;
 }
-// The two "politician" rows are funds that copy trades disclosed in the US Congress, not people.
-const isFund = (person) => person.category === 'politician';
+// Rows that are not a person get a neutral mark instead of a face: the two "politician" rows (funds that copy
+// trades disclosed in the US Congress) and the holdings-only funds.
+const isFund = (person) => person.category === 'politician' || holdingsOnly(person);
 
 function paintFilters() {
   const box = $('[data-filters]');
@@ -120,15 +148,19 @@ function paintFilters() {
 function ordered() {
   const key = SORTS[sortBy] || SORTS.cagr;
   // the market line has no place in the room's pick: nobody cheers for an index
-  const pool = [...people.values()].filter((person) => (person.kind === 'benchmark' ? sortBy !== 'cheers' : inGroup(person)));
+  // ... and none among funds, which have no price to rank
+  const pool = [...people.values()].filter((person) => (person.kind === 'benchmark' ? sortBy !== 'cheers' && group !== 'fund' : inGroup(person)));
   const tie = (person) => (person.cagr_pct === null ? -Infinity : person.cagr_pct);
-  return pool.sort((a, b) => {
+  const priced = pool.filter((person) => !holdingsOnly(person)).sort((a, b) => {
     const left = key(a), right = key(b);
     if (left === null && right === null) return a.name.localeCompare(b.name);
     if (left === null) return 1;
     if (right === null) return -1;
     return right - left || tie(b) - tie(a) || a.name.localeCompare(b.name);
   });
+  // funds are never ranked against the market: they follow, by cheers and then by name
+  const funds = pool.filter(holdingsOnly).sort((a, b) => b.cheers - a.cheers || a.name.localeCompare(b.name));
+  return priced.concat(funds);
 }
 
 // a neutral mark for rows that are funds, so they never look like a person
@@ -146,6 +178,7 @@ function makeRow(person) {
   } else {
     li.innerHTML = '<span class="rk" data-b="rank"></span><span class="ph"><span class="ini" data-b="initials"></span>' + FUND_MARK + '</span>'
       + '<span class="nm"><button type="button" class="who" data-open><b data-b="name"></b></button><span data-b="role"></span></span>' + numbers
+      + '<span class="t3box" data-top3box hidden><small>Top holdings</small><ul class="top3" data-top3></ul></span>'
       + '<span class="stamp" data-stamp hidden><span data-b="stamp1"></span><span data-b="stamp2"></span></span>'
       + '<button type="button" class="cheer" data-cheer><span>Cheer</span><b data-b="cheers">0</b></button>';
   }
@@ -159,9 +192,35 @@ function fillRow(li, person, rank) {
   week.dataset.dir = dir(person.week_pct);
   countTo(week, person.week_pct, (value) => pct(value));
   countTo($('[data-b="cagr"]', li), person.cagr_pct, (value) => pct(value));
+  // a missing number shows nothing at all, never an empty chip
+  $('.wkbox', li).hidden = person.week_pct === null;
+  $('.cgbox', li).hidden = person.cagr_pct === null;
   if (person.kind === 'benchmark') return;
   set('role', person.role || '');
-  set('rank', String(rank));
+  const book = holdingsOnly(person);
+  li.classList.toggle('book', book);
+  set('rank', unranked(person) ? '' : String(rank));
+  $('[data-b="rank"]', li).hidden = unranked(person);
+
+  // a fund's preview: its top three current holdings
+  const picks = book ? (previews.get(person.id) || []) : [];
+  const preview = $('[data-top3box]', li);
+  preview.hidden = !picks.length;
+  const signature = picks.map((pick) => pick.name + ':' + pick.weight).join('|');
+  if (preview.dataset.signature !== signature) {
+    preview.dataset.signature = signature;
+    const ul = $('[data-top3]', li);
+    ul.textContent = '';
+    for (const pick of picks) {
+      const item = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = pick.name;
+      const weight = document.createElement('b');
+      weight.textContent = pick.weight === null ? '' : pick.weight.toFixed(1) + '%';
+      item.append(name, weight);
+      ul.append(item);
+    }
+  }
   set('initials', initials(person.name));
   const fund = isFund(person);
   li.classList.toggle('fund', fund);
@@ -184,7 +243,7 @@ function fillRow(li, person, rank) {
     if (!firstPaint && !still()) count.animate([{ scale: '1' }, { scale: '1.5' }, { scale: '1' }], { duration: 380, easing: SPRING });
   }
   $('[data-cheer]', li).setAttribute('aria-label', 'Cheer for ' + person.name + ', ' + cheers + ' so far');
-  $('[data-open]', li).setAttribute('aria-label', person.name + ': open the receipt');
+  $('[data-open]', li).setAttribute('aria-label', person.name + (book ? ': open the holdings' : ': open the receipt'));
   const frame = $('.ph', li);
   const shown = $('img', frame);
   if (person.photo_url && !fund && (!shown || shown.dataset.src !== person.photo_url)) {
@@ -209,12 +268,15 @@ function render() {
   // drop rows that left the table
   for (const [id, li] of rows) if (!people.has(id)) { li.remove(); rows.delete(id); }
 
-  const leader = order.find((person) => person.kind !== 'benchmark');
+  const ranked = (person) => person.kind !== 'benchmark' && !unranked(person);
+  const leader = order.find(ranked);
+  for (const node of document.querySelectorAll('[data-sortbar]')) node.hidden = !order.some(ranked);
+  ensurePreviews();
   let rank = 0;
   const wanted = order.map((person) => {
     let li = rows.get(person.id);
     if (!li) { li = makeRow(person); rows.set(person.id, li); }
-    if (person.kind !== 'benchmark') rank += 1;
+    if (ranked(person)) rank += 1;
     fillRow(li, person, rank);
     li.classList.toggle('first', person === leader);
     return li;
@@ -249,8 +311,8 @@ function render() {
   }
   if (wanted.length) firstPaint = false;
 
-  paintTape(order);
-  paintStatus(order);
+  paintTape();
+  paintStatus();
   paintCredits();
   paintFilters();
 }
@@ -268,8 +330,9 @@ function paintCredits() {
 }
 
 // The tape in the landing: everyone's week, running along.
-function paintTape(order) {
+function paintTape() {
   const tape = $('[data-tape]');
+  const order = [...people.values()].filter((person) => person.week_pct !== null);
   const signature = order.map((person) => person.id + ':' + person.week_pct).join('|');
   if (!tape || tape.dataset.signature === signature) return;
   tape.dataset.signature = signature;
@@ -291,8 +354,8 @@ function paintTape(order) {
   tape.style.animationDuration = Math.max(18, byWeek.length * 5) + 's';
 }
 
-function paintStatus(order) {
-  const dates = order.map((person) => person.price_date).filter(Boolean).sort();
+function paintStatus() {
+  const dates = [...people.values()].map((person) => person.price_date).filter(Boolean).sort();
   $('[data-asof]').textContent = dates.length ? 'Prices to ' + day(dates[dates.length - 1]) : '';
 }
 function setLive(text, on = true) {
@@ -492,13 +555,51 @@ function paintChart(person) {
   $('[data-chart-mk]', box).parentElement.hidden = !hasMarket;
 }
 
+// ---------- fund previews: the top three current holdings of every holdings-only fund ----------
+const previews = new Map(); // fund id -> [{ name, weight }]
+let previewsFor = ''; // the fund ids the last lookup covered
+let previewsAt = 0;
+let previewsBusy = false;
+async function loadPreviews(ids) {
+  if (DEMO) return ids.flatMap((id) => fixtureHoldings(id).filter((row) => row.period === 'current' && row.rank <= 3));
+  if (!db) return [];
+  const { data, error } = await db.from('holdings').select('person_id,period,as_of,rank,name,weight_pct')
+    .eq('period', 'current').in('person_id', ids).lte('rank', 3);
+  return error ? [] : (data || []);
+}
+function ensurePreviews() {
+  const ids = [...people.values()].filter(holdingsOnly).map((person) => person.id).sort();
+  if (!ids.length || previewsBusy) return;
+  const key = ids.join(',');
+  const missing = ids.some((id) => !previews.has(id));
+  // ask again only when the list of funds changed, or some are still missing and 20 seconds have passed
+  if (key === previewsFor && (!missing || Date.now() - previewsAt < 20000)) return;
+  previewsFor = key;
+  previewsAt = Date.now();
+  previewsBusy = true;
+  let found = false;
+  loadPreviews(ids).then((list) => {
+    const byFund = new Map();
+    for (const row of list) {
+      const id = String(row.person_id);
+      if (!byFund.has(id)) byFund.set(id, []);
+      byFund.get(id).push(row);
+    }
+    for (const [id, mine] of byFund) {
+      const set = holdingSet(mine, 'current');
+      if (set) { previews.set(id, set.list.slice(0, 3).map((row) => ({ name: row.name || '', weight: num(row.weight_pct) }))); found = true; }
+    }
+  }).catch(() => {}).finally(() => { previewsBusy = false; if (found) render(); });
+}
+
 // ---------- holdings: only for people who have rows in public.holdings ----------
 const holdingsSeen = new Map(); // person id -> { at, rows }
 let hold = { id: null, sets: null, period: 'current' };
 let holdingsQuietUntil = 0; // after a failed lookup, wait a minute before asking again
 
 async function loadHoldings(id) {
-  if (DEMO || !db || Date.now() < holdingsQuietUntil) return [];
+  if (DEMO) return fixtureHoldings(id);
+  if (!db || Date.now() < holdingsQuietUntil) return [];
   const seen = holdingsSeen.get(id);
   if (seen && Date.now() - seen.at < 5 * 60 * 1000) return seen.rows;
   try {
@@ -561,6 +662,8 @@ function paintHoldings() {
 function openSheet(id) {
   const person = people.get(id);
   if (!person || person.kind === 'benchmark' || !sheet || typeof sheet.showModal !== 'function') return;
+  const book = holdingsOnly(person);
+  sheet.classList.toggle('book', book);
   const put = (name, text) => { for (const node of sheet.querySelectorAll('[data-s="' + name + '"]')) node.textContent = text; };
   put('name', person.name || '');
   put('role', person.role || '');
@@ -576,7 +679,8 @@ function openSheet(id) {
   const times = person.start_price && person.last_price ? person.last_price / person.start_price : null;
   put('times', times === null ? '' : '\u00d7' + (times >= 100 ? Math.round(times).toLocaleString('en-US') : times >= 10 ? times.toFixed(1) : times.toFixed(2)) + ' the starting price');
   $('[data-s="times"]', sheet).hidden = times === null;
-  put('since', person.since_label ? 'Counted ' + person.since_label + '.' : '');
+  put('since', !person.since_label ? '' : book ? person.since_label : 'Counted ' + person.since_label + '.');
+  put('kicker', book ? 'The holdings' : 'The receipt');
   put('who', person.name || '');
   put('cagr', pct(person.cagr_pct) + ' a year');
   put('market', pct(person.market_cagr_pct) + ' a year');

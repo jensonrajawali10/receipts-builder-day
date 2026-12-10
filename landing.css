@@ -213,3 +213,18 @@ button { font: inherit; color: inherit; }
   .mark .spin, .cta svg, .chip.live i, .row.ghost { animation: none; }
   .row, .cta, .more { transition: none; }
 }
+
+/* For the big screen: a QR code of the board so the room can join from their seats. Hidden on phones. */
+.qr { display: none; }
+@media (min-width: 1100px) {
+  .qr { display: flex; align-items: center; gap: 16px; width: max-content; max-width: 100%; margin-top: 24px; padding: 10px 24px 10px 10px; border-radius: 24px; background: var(--row); }
+  .qr img { display: block; width: 104px; height: 104px; border-radius: 14px; }
+  .qr b { display: block; font-size: 22px; line-height: 28px; font-weight: 650; }
+  .qr span { display: block; font-size: 13px; line-height: 18px; color: var(--label); }
+}
+@media (min-width: 1600px) {
+  .qr { gap: 22px; padding: 12px 32px 12px 12px; border-radius: 28px; }
+  .qr img { width: 176px; height: 176px; border-radius: 18px; }
+  .qr b { font-size: 32px; line-height: 38px; }
+  .qr span { font-size: 15px; line-height: 22px; }
+}

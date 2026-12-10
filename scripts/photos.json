@@ -1,0 +1,32 @@
+{
+  "tan": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/President_Masato_Kanda_meets_with_Anthony_Tan%2C_Group_CEO_and_Co-founder_of_Grab_at_the_World_Economic_Forum_in_Davos%2C_Switzerland_-_cropped.jpg/330px-President_Masato_Kanda_meets_with_Anthony_Tan%2C_Group_CEO_and_Co-founder_of_Grab_at_the_World_Economic_Forum_in_Davos%2C_Switzerland_-_cropped.jpg",
+    "credit": "Masato Kanda, CC BY 4.0",
+    "file": "President_Masato_Kanda_meets_with_Anthony_Tan,_Group_CEO_and_Co-founder_of_Grab_at_the_World_Economic_Forum_in_Davos,_Switzerland_-_cropped.jpg",
+    "page": "Anthony Tan: Singaporean businessman"
+  },
+  "lipbutan": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Howard_Lutnick_with_Intel_CEO_Lip-Bu_Tan_%282025%29_%28cropped3%29.jpg/330px-Howard_Lutnick_with_Intel_CEO_Lip-Bu_Tan_%282025%29_%28cropped3%29.jpg",
+    "credit": "United States Department of Commerce, Public domain",
+    "file": "Howard_Lutnick_with_Intel_CEO_Lip-Bu_Tan_(2025)_(cropped3).jpg",
+    "page": "Lip-Bu Tan: CEO of Intel (born 1959)"
+  },
+  "jassy": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Andy_Jassy.jpg/330px-Andy_Jassy.jpg",
+    "credit": "Lisi Mezistrano Wolf, CC BY-SA 4.0",
+    "file": "Andy_Jassy.jpg",
+    "page": "Andy Jassy: American business executive (born 1968)"
+  },
+  "pichai": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Sundar_Pichai_-_2023_%28cropped%29.jpg/330px-Sundar_Pichai_-_2023_%28cropped%29.jpg",
+    "credit": "Lukasz Kobus / European Commission, CC BY 4.0",
+    "file": "Sundar_Pichai_-_2023_(cropped).jpg",
+    "page": "Sundar Pichai: CEO of Alphabet Inc. and Google (born 1972)"
+  },
+  "fink": {
+    "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Larry_Fink_with_Valdis_Dombrovskis_%28cropped%29.jpg/330px-Larry_Fink_with_Valdis_Dombrovskis_%28cropped%29.jpg",
+    "credit": "Kena Betancur/European Commission, CC BY 4.0",
+    "file": "Larry_Fink_with_Valdis_Dombrovskis_(cropped).jpg",
+    "page": "Larry Fink: American businessman (born 1952)"
+  }
+}

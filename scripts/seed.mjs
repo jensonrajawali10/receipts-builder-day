@@ -3,6 +3,8 @@
 //   node scripts/seed.mjs                         write supabase/seed.sql only
 //   node scripts/seed.mjs --push                  also send the rows to the live database
 //   node scripts/seed.mjs --push --reset-cheers   ...and set every cheer count back to 0
+//   node scripts/seed.mjs --photos                also look up photos still missing (Wikipedia,
+//                                                 slow and polite; results kept in scripts/photos.json)
 //
 // Node 24, no dependencies. Prices come from Yahoo's public chart endpoint
 // (daily adjusted closes). The script prints a table so the numbers can be
@@ -16,6 +18,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'supabase', 'seed.sql');
 const PUSH = process.argv.includes('--push');
 const RESET_CHEERS = process.argv.includes('--reset-cheers');
+const PHOTOS = process.argv.includes('--photos'); // look up missing photos on Wikipedia
+const PHOTO_CACHE = join(ROOT, 'scripts', 'photos.json');
 const DEFAULT_URL = 'https://clbbocwnjdkobipwdidu.supabase.co';
 
 const BROWSER_UA =
@@ -103,6 +107,64 @@ const PEOPLE = [
     photo_url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/SXSW-2024-alih-OB7A0861-Lisa_Su_%28cropped_2%29.jpg/330px-SXSW-2024-alih-OB7A0861-Lisa_Su_%28cropped_2%29.jpg',
     credit: 'Fuzheado, CC BY 4.0',
   },
+  // Added in round 2. Photos for these are looked up once on Wikipedia and
+  // then kept in scripts/photos.json, so later runs make no lookups.
+  {
+    id: "tan", name: "Anthony Tan", role: "Grab",
+    symbols: [{ symbol: "GRAB" }], start: "2021-12-02",
+    since_label: "since the Nasdaq listing, Dec 2021",
+    photo_url: null, credit: null, photo_lookup: "Anthony_Tan",
+  },
+  {
+    id: "li", name: "Forrest Li", role: "Sea",
+    symbols: [{ symbol: "SE" }], start: "2017-10-20",
+    since_label: "since the IPO, Oct 2017",
+    photo_url: null, credit: null, photo_lookup: "Forrest_Li",
+  },
+  {
+    id: "lipbutan", name: "Lip-Bu Tan", role: "Intel",
+    symbols: [{ symbol: "INTC" }], start: "2025-03-18",
+    since_label: "since he became CEO, Mar 2025",
+    photo_url: null, credit: null, photo_lookup: "Lip-Bu_Tan",
+  },
+  {
+    id: "jassy", name: "Andy Jassy", role: "Amazon",
+    symbols: [{ symbol: "AMZN" }], start: "2021-07-05",
+    since_label: "since he became CEO, Jul 2021",
+    photo_url: null, credit: null, photo_lookup: "Andy_Jassy",
+  },
+  {
+    id: "pichai", name: "Sundar Pichai", role: "Alphabet",
+    symbols: [{ symbol: "GOOGL" }], start: "2015-10-02",
+    since_label: "since he became Google's CEO, Oct 2015",
+    photo_url: null, credit: null, photo_lookup: "Sundar_Pichai",
+  },
+  {
+    id: "fink", name: "Larry Fink", role: "BlackRock",
+    symbols: [{ symbol: "BLK" }], start: "1999-10-01",
+    since_label: "since the IPO, Oct 1999",
+    photo_url: null, credit: null, photo_lookup: "Larry_Fink",
+  },
+  {
+    id: "chesky", name: "Brian Chesky", role: "Airbnb",
+    symbols: [{ symbol: "ABNB" }], start: "2020-12-10",
+    since_label: "since the IPO, Dec 2020",
+    photo_url: null, credit: null, photo_lookup: "Brian_Chesky",
+  },
+  {
+    id: "khosrowshahi", name: "Dara Khosrowshahi", role: "Uber",
+    symbols: [{ symbol: "UBER" }], start: "2019-05-10",
+    since_label: "since the IPO, May 2019",
+    photo_url: null, credit: null, photo_lookup: "Dara_Khosrowshahi",
+  },
+  {
+    id: "barra", name: "Mary Barra", role: "General Motors",
+    symbols: [{ symbol: "GM" }], start: "2014-01-15",
+    since_label: "since she became CEO, Jan 2014",
+    photo_url: null, credit: null, photo_lookup: "Mary_Barra",
+  },
+  // Bob Iger (Disney) left out on purpose: he stopped being CEO in 2026, so a
+  // window running to today would credit him with months under his successor.
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -196,8 +258,8 @@ async function lookupPhoto(title) {
   };
   try {
     const page = await polite(
-      'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=pageimages' +
-        `&piprop=thumbnail%7Cname&pithumbsize=330&pilicense=free&titles=${encodeURIComponent(title)}`,
+      'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=pageimages%7Cdescription' +
+        `&piprop=thumbnail%7Cname&pithumbsize=330&pilicense=free&redirects=1&titles=${encodeURIComponent(title)}`,
     );
     const p = page?.query?.pages?.[0];
     if (!p?.thumbnail?.source || !p?.pageimage) return null;
@@ -207,10 +269,11 @@ async function lookupPhoto(title) {
     );
     const meta = info?.query?.pages?.[0]?.imageinfo?.[0]?.extmetadata;
     const strip = (html) => (html ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-    const artist = strip(meta?.Artist?.value);
+    let artist = strip(meta?.Artist?.value);
+    if (artist.length > 70) artist = artist.slice(0, 70).trim() + '…';
     const licence = strip(meta?.LicenseShortName?.value);
     if (!artist || !licence) return null; // no credit, no photo
-    return { photo_url: p.thumbnail.source.split('?')[0], credit: `${artist}, ${licence}` };
+    return { photo_url: p.thumbnail.source.split('?')[0], credit: `${artist}, ${licence}`, file: p.pageimage, page: `${p.title}: ${p.description ?? ''}` };
   } catch (err) {
     console.warn(`Photo lookup for ${title} failed: ${err.message}`);
     return null;
@@ -277,6 +340,13 @@ async function main() {
 
   const rows = [];
   const notes = [];
+  const firstBars = {};
+  let photoCache = {};
+  try {
+    photoCache = JSON.parse(readFileSync(PHOTO_CACHE, 'utf8'));
+  } catch {
+    // no cache yet
+  }
 
   for (const person of PEOPLE) {
     let chosen = null;
@@ -298,12 +368,26 @@ async function main() {
 
     let { photo_url, credit } = person;
     if (!photo_url && person.photo_lookup) {
-      const found = await lookupPhoto(person.photo_lookup);
-      if (found) ({ photo_url, credit } = found);
+      if (!photoCache[person.id] && PHOTOS) {
+        const found = await lookupPhoto(person.photo_lookup);
+        if (found) {
+          photoCache[person.id] = found;
+          writeFileSync(PHOTO_CACHE, JSON.stringify(photoCache, null, 2) + '\n');
+        }
+      }
+      if (photoCache[person.id]) ({ photo_url, credit } = photoCache[person.id]);
       else notes.push(`${person.name}: no photo found, left empty`);
     }
 
     const start = 'start' in chosen.option ? chosen.option.start : person.start;
+    const numbers = figures(chosen.history, start, market);
+    let since_label = chosen.option.since_label ?? person.since_label;
+    if (daysBetween(numbers.start_date, numbers.price_date) < 730) since_label += ' (under 2 years)';
+    const firstBar = chosen.history.bars[0].date;
+    if (start && daysBetween(start, numbers.start_date) > 5) {
+      notes.push(`${person.name}: price data for ${chosen.option.symbol} starts ${firstBar}, later than the stated ${start}. Fix the label.`);
+    }
+    firstBars[person.id] = firstBar;
     rows.push({
       id: person.id,
       kind: 'person',
@@ -312,8 +396,8 @@ async function main() {
       symbol: chosen.option.symbol,
       photo_url,
       credit,
-      since_label: chosen.option.since_label ?? person.since_label,
-      ...figures(chosen.history, start, market),
+      since_label,
+      ...numbers,
     });
   }
 
@@ -333,7 +417,7 @@ async function main() {
 
   console.table(
     rows.map((r) => ({
-      id: r.id, symbol: r.symbol, cur: r.currency, start: r.start_date, start_price: r.start_price,
+      id: r.id, symbol: r.symbol, cur: r.currency, data_from: firstBars[r.id] ?? r.start_date, start: r.start_date, start_price: r.start_price,
       last: r.last_price, as_of: r.price_date, 'week %': r.week_pct, 'CAGR %': r.cagr_pct,
       'S&P %': r.market_cagr_pct, photo: r.photo_url ? 'yes' : 'NO',
     })),

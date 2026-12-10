@@ -26,7 +26,9 @@ const TOP = 10;
 // `expect` must match the filer name the SEC returns for that CIK.
 const FILERS = [
   { person_id: 'buffett', cik: 1067983, expect: /Berkshire Hathaway/i },
-  { person_id: 'ackman', cik: 1336528, expect: /Pershing Square/i },
+  // Pershing Square Capital Management (CIK 1336528) stopped listing holdings itself in mid 2026:
+  // its Form 13F-NT notices say they are now reported by Pershing Square Inc. (CIK 2026053).
+  { person_id: 'ackman', cik: 2026053, expect: /Pershing Square/i },
   { person_id: 'wood', cik: 1697748, expect: /ARK Invest/i },
 ];
 

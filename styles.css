@@ -205,6 +205,19 @@ button { font: inherit; color: inherit; }
 .vs i { grid-column: 1 / -1; width: 0; height: 12px; border-radius: 6px; background: var(--ink); transition: width 700ms cubic-bezier(.3, 1.2, .4, 1); }
 .vs.mk i { background: #8c8c8c; }
 .verdict { font-size: 14px; line-height: 20px; font-weight: 600; }
+/* Holdings in the receipt: the top ten, a thin bar each, and a switch between current and past. */
+.hold { display: grid; gap: 10px; padding: 16px 18px 18px; border-radius: 24px; background: var(--row); }
+.hold-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.hold-asof { font-size: 12px; line-height: 16px; letter-spacing: .4px; color: var(--label); white-space: nowrap; }
+.hold-list { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+.hold-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; font-size: 14px; line-height: 20px; }
+.hold-list span { overflow-wrap: anywhere; }
+.hold-list b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hold-list i { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--ink); }
+.hold-src { font-size: 13px; line-height: 18px; color: var(--label); overflow-wrap: anywhere; }
+.hold-src a { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.swap { justify-self: start; height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; transition: border-radius var(--spring); }
+.swap:hover { border-radius: 12px; }
 .lines { display: grid; margin: 0 4px; }
 .lines div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 2px dashed var(--row-deep); font-size: 14px; line-height: 20px; }
 .lines dt { flex: none; color: var(--label); }

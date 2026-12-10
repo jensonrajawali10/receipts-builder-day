@@ -483,6 +483,71 @@ function paintChart(person) {
   $('[data-chart-mk]', box).parentElement.hidden = !hasMarket;
 }
 
+// ---------- holdings: only for people who have rows in public.holdings ----------
+const holdingsSeen = new Map(); // person id -> { at, rows }
+let hold = { id: null, sets: null, period: 'current' };
+
+async function loadHoldings(id) {
+  if (DEMO || !db) return [];
+  const seen = holdingsSeen.get(id);
+  if (seen && Date.now() - seen.at < 5 * 60 * 1000) return seen.rows;
+  try {
+    const { data, error } = await db.from('holdings').select('*').eq('person_id', id).order('rank', { ascending: true });
+    if (error) return []; // the table is not there yet, or not readable: show nothing
+    holdingsSeen.set(id, { at: Date.now(), rows: data || [] });
+    return data || [];
+  } catch (error) { return []; }
+}
+// the newest filing of one kind ('current' or 'past'), top ten by rank
+function holdingSet(rows, period) {
+  const mine = rows.filter((row) => row.period === period);
+  if (!mine.length) return null;
+  const newest = mine.map((row) => String(row.as_of || '')).sort().pop();
+  const list = mine.filter((row) => String(row.as_of || '') === newest)
+    .sort((a, b) => (num(a.rank) ?? 999) - (num(b.rank) ?? 999)).slice(0, 10);
+  return { asOf: newest, list };
+}
+function paintHoldings() {
+  const box = $('[data-hold]', sheet);
+  if (!box) return;
+  const sets = hold.sets;
+  const set = sets && (sets[hold.period] || sets.current || sets.past);
+  box.hidden = !set;
+  if (!set) return;
+  const showing = sets[hold.period] ? hold.period : (sets.current ? 'current' : 'past');
+  $('[data-hold-title]', box).textContent = showing === 'current' ? 'Current holdings' : 'Past holdings';
+  $('[data-hold-asof]', box).textContent = set.asOf ? 'as of ' + day(set.asOf) : '';
+  const list = $('[data-hold-list]', box);
+  list.textContent = '';
+  const weights = set.list.map((row) => num(row.weight_pct)).filter((weight) => weight !== null);
+  const top = Math.max(...weights, 1);
+  for (const row of set.list) {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = row.name || '';
+    const figure = document.createElement('b');
+    const weight = num(row.weight_pct);
+    const value = num(row.value_usd);
+    figure.textContent = weight !== null ? weight.toFixed(1) + '%'
+      : value !== null ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(value) : '';
+    const bar = document.createElement('i');
+    bar.style.width = (weight !== null ? Math.max(1.5, (weight / top) * 100) : 0) + '%';
+    li.append(name, figure, bar);
+    list.append(li);
+  }
+  const first = set.list[0] || {};
+  $('[data-hold-src]', box).textContent = first.source ? 'Source: ' + first.source + (/[.!?]$/.test(first.source) ? '' : '.') : '';
+  const link = $('[data-hold-link]', box);
+  const url = String(first.source_url || '');
+  link.hidden = !/^https?:\/\//i.test(url);
+  if (!link.hidden) link.href = url;
+  const other = showing === 'current' ? 'past' : 'current';
+  const button = $('[data-hold-swap]', box);
+  button.hidden = !sets[other];
+  button.textContent = other === 'past' ? 'See past holdings' : 'See current holdings';
+  button.dataset.to = other;
+}
+
 function openSheet(id) {
   const person = people.get(id);
   if (!person || person.kind === 'benchmark' || !sheet || typeof sheet.showModal !== 'function') return;
@@ -527,6 +592,14 @@ function openSheet(id) {
 
   paintChart(person);
 
+  hold = { id, sets: null, period: 'current' };
+  paintHoldings(); // hidden until rows arrive
+  loadHoldings(id).then((rows) => {
+    if (hold.id !== id || !rows.length) return;
+    hold.sets = { current: holdingSet(rows, 'current'), past: holdingSet(rows, 'past') };
+    paintHoldings();
+  });
+
   const frame = $('[data-s-photo]', sheet);
   for (const old of frame.querySelectorAll('img')) old.remove();
   if (person.photo_url && !fundRow) {
@@ -541,6 +614,8 @@ function openSheet(id) {
 }
 if (sheet) {
   sheet.addEventListener('click', (event) => {
+    const flip = event.target.closest('[data-hold-swap]');
+    if (flip) { hold.period = flip.dataset.to; paintHoldings(); return; }
     if (event.target === sheet || event.target.closest('[data-close]')) sheet.close();
   });
 }
